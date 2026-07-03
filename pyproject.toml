@@ -1,0 +1,49 @@
+[project]
+name = "carousel-studio"
+version = "0.1.0"
+description = "Production-ready web app for turning long-form content into polished social carousels."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "sqlmodel>=0.0.22",
+    "aiosqlite>=0.20",
+    "greenlet>=3.0",          # SQLAlchemy async bridge
+    "psycopg[binary]>=3.2",   # Postgres driver — installed but not used in dev
+    "pydantic-settings>=2.5",
+    "pydantic>=2.8",
+    "google-genai>=0.3",
+    "tenacity>=9.0",
+    "python-multipart>=0.0.12",
+    "playwright>=1.47",
+    "weasyprint>=63.0",
+    "httpx>=0.27",
+    "python-dateutil>=2.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

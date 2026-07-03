@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}{{ story.title }} · Carousel Studio{% endblock %}
+
+{% block content %}
+{# --- Editor data prep --------------------------------------------------- #}
+{# Flatten cards+items for the client; JSON-encoded into a data attribute so
+   the JS doesn't need to round-trip the server for initial render. #}
+{% set cards_json = [] %}
+{% for c in cards %}
+  {% set _items = [] %}
+  {% for it in items_by_card.get(c.id, []) %}
+    {% set _ = _items.append({
+      "id": it.id,
+      "eyebrow": it.eyebrow,
+      "headline": it.headline,
+      "body": it.body,
+    }) %}
+  {% endfor %}
+  {% set _ = cards_json.append({
+    "id": c.id,
+    "accent_override": c.accent_override,
+    "items": _items,
+  }) %}
+{% endfor %}
+
+<section class="editor"
+  id="editor"
+  data-story-id="{{ story.id }}"
+  data-platform="{{ story.platform.value }}"
+  data-theme="{{ story.theme_id }}"
+  data-max-cards="{{ spec.max_cards }}"
+  data-cards='{{ cards_json | tojson }}'>
+
+  {# --- Left pane: source ----------------------------------------------- #}
+  <aside class="pane pane-left">
+    <div class="pane-tabs" role="tablist">
+      <button type="button" class="pane-tab active" data-pane="source" role="tab">Source</button>
+      <button type="button" class="pane-tab" data-pane="meta" role="tab">Meta</button>
+    </div>
+
+    <div class="pane-body">
+      <div class="pane-pane" data-pane="source">
+        <p class="pane-hint">
+          Paste long-form content — a draft, a thread, or notes. Hit
+          <b>Structure</b> to turn it into cards.
+        </p>
+        <textarea
+          id="sourceText"
+          class="source-input"
+          placeholder="Paste your draft here…"
+          rows="14"
+        >{{ story.source_text or '' }}</textarea>
+
+        <div class="source-actions">
+          <button id="structureBtn" class="btn primary" type="button">
+            Structure
+          </button>
+          <span class="source-status" id="structureStatus"></span>
+        </div>
+
+        {% if story.source_model %}
+        <p class="source-meta">
+          Last structure: <code>{{ story.source_model }}</code>
+          {% if story.source_generated_at %}
+            · {{ story.source_generated_at.strftime('%d %b %H:%M') }}
+          {% endif %}
+        </p>
+        {% endif %}
+      </div>
+
+      <div class="pane-pane" data-pane="meta" hidden>
+        <label class="field">
+          <span class="field-label">Title</span>
+          <input
+            type="text"
+            id="titleInput"
+            class="field-input"
+            value="{{ story.title }}"
+            maxlength="200"
+          >
+        </label>
+
+        <label class="field">
+          <span class="field-label">Brand mark</span>
+          <input
+            type="text"
+            id="brandInput"
+            class="field-input"
+            value="{{ story.brand }}"
+            maxlength="40"
+            placeholder="CAROUSEL"
+          >
+        </label>
+
+        <label class="field">
+          <span class="field-label">Date mark</span>
+          <input
+            type="text"
+            id="dateInput"
+            class="field-input"
+            value="{{ story.date_mark }}"
+            maxlength="40"
+            placeholder="2026 · W27"
+          >
+        </label>
+      </div>
+    </div>
+
+    <div class="pane-foot">
+      <a class="back-link" href="/">← All stories</a>
+    </div>
+  </aside>
+
+  {# --- Center pane: cards ----------------------------------------------- #}
+  <main class="pane pane-center">
+    <div class="stage" id="stage">
+      {# Cards are rendered by JS for live updates. The initial render is
+         done in JS from the data-cards attribute to keep one code path. #}
+      <div class="empty-stage" id="emptyStage" hidden>
+        <h2>This story has no cards yet</h2>
+        <p>Add source text on the left and hit <b>Structure</b>, or build manually with the buttons below.</p>
+      </div>
+    </div>
+
+    <div class="card-strip" id="cardStrip" aria-label="Card navigator">
+      {# Populated by JS; shows one thumbnail per card #}
+    </div>
+
+    <div class="card-controls">
+      <button id="addCardBtn" class="btn" type="button">+ Card</button>
+      <button id="delCardBtn" class="btn ghost" type="button">− Card</button>
+      <span class="card-count" id="cardCount">0 / {{ spec.max_cards }}</span>
+    </div>
+  </main>
+
+  {# --- Right pane: settings + export ----------------------------------- #}
+  <aside class="pane pane-right">
+    <div class="settings">
+      <label class="field">
+        <span class="field-label">Platform</span>
+        <select id="platformSelect" class="field-input">
+          {% for p, s in platform_specs.items() %}
+            <option value="{{ p }}" {% if p == story.platform.value %}selected{% endif %}>
+              {{ s.label }} ({{ s.max_cards }} cards, {{ s.max_caption_len }} chars)
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Theme</span>
+        <select id="themeSelect" class="field-input">
+          <option value="dark_editorial" {% if story.theme_id == 'dark_editorial' %}selected{% endif %}>Dark editorial</option>
+          <option value="light_paper" {% if story.theme_id == 'light_paper' %}selected{% endif %}>Light paper</option>
+          <option value="mono_terminal" {% if story.theme_id == 'mono_terminal' %}selected{% endif %}>Mono terminal</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-label">
+          Caption
+          <span class="field-counter" id="captionCounter">0 / {{ max_caption_len }}</span>
+        </span>
+        <textarea
+          id="captionInput"
+          class="field-input caption-input"
+          rows="6"
+          maxlength="{{ max_caption_len }}"
+          placeholder="Write a caption to accompany the carousel…"
+        >{{ story.caption }}</textarea>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="exportBtn" class="btn primary block" type="button">
+        Export
+      </button>
+      <p class="export-hint" id="exportHint"></p>
+    </div>
+
+    <div class="autosave" id="autosaveStatus">Saved</div>
+  </aside>
+</section>
+
+{# Card template — JS clones this for new cards. Defined as a <template> for
+   the JS to clone. The .items container is what gets populated. #}
+<template id="cardTemplate">
+  <div class="card" data-card-id="">
+    <div class="card-inner">
+      <div class="card-head">
+        <span class="idx-badge">-- / --</span>
+        <button class="card-accent" type="button" title="Cycle accent color">●</button>
+      </div>
+      <div class="items"></div>
+    </div>
+  </div>
+</template>
+
+<template id="itemTemplate">
+  <div class="item-block" data-item-id="">
+    <span class="item-tag" contenteditable="true" data-ph="TAG"></span>
+    <div class="item-headline" contenteditable="true" data-ph="Headline"></div>
+    <div class="item-body" contenteditable="true" data-ph="Summary line"></div>
+    <button class="item-remove" type="button" title="Remove item">×</button>
+  </div>
+</template>
+
+<template id="stripDotTemplate">
+  <button class="strip-dot" type="button" data-index="">
+    <span class="strip-dot-idx">--</span>
+  </button>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/editor.js" defer></script>
+{% endblock %}

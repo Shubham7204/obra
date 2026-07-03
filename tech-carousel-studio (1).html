@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carousel Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15131c;
+    --ink-soft:#1d1a26;
+    --paper:#fbf7f1;
+    --text:#1c1a22;
+    --muted:#9a93a8;
+    --muted-strong:#c9c3d6;
+    --line:rgba(255,255,255,.09);
+    --radius-card:30px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:#6366f1;color:#fff;}
+  :focus-visible{outline:2px solid #6366f1;outline-offset:2px;}
+  button{font-family:inherit;cursor:pointer;}
+  textarea,input{font-family:inherit;}
+
+  .app{
+    display:grid;
+    grid-template-columns:300px 1fr;
+    min-height:100vh;
+  }
+  @media (max-width:820px){
+    .app{grid-template-columns:1fr;}
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    background:var(--ink-soft);
+    border-right:1px solid var(--line);
+    padding:22px 18px 28px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    min-height:100vh;
+  }
+  .sidebar-title{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--muted-strong);
+    margin:0 0 2px;
+  }
+  .sidebar-title b{color:#fff;font-weight:600;}
+
+  .global-row{display:flex;gap:8px;}
+  .field-mini{flex:1;min-width:0;}
+  .field-mini label{
+    display:block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:5px;
+  }
+  .field-mini input{
+    width:100%;
+    background:#26222f;
+    border:1px solid var(--line);
+    color:#fff;
+    border-radius:9px;
+    padding:8px 9px;
+    font-size:12.5px;
+  }
+
+  .story-list{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    max-height:280px;
+    overflow-y:auto;
+    padding-right:2px;
+  }
+  .story-row{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:9px 10px;
+    border-radius:11px;
+    border:1px solid transparent;
+    background:transparent;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .story-row:hover{background:#26222f;}
+  .story-row.active{background:#2a2435;border-color:var(--line);}
+  .story-dot{
+    width:9px;height:9px;border-radius:50%;flex:none;
+  }
+  .story-row input.title-input{
+    flex:1;
+    min-width:0;
+    background:transparent;
+    border:none;
+    color:#fff;
+    font-size:12.5px;
+    font-weight:500;
+    padding:2px 0;
+  }
+  .story-count{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--muted);
+    flex:none;
+  }
+  .story-del{
+    background:none;border:none;color:var(--muted);
+    font-size:14px;line-height:1;padding:2px 4px;border-radius:6px;flex:none;
+  }
+  .story-del:hover{color:#fff;background:#3a3346;}
+
+  .btn-add-story{
+    background:#26222f;
+    border:1px dashed var(--line);
+    color:var(--muted-strong);
+    border-radius:11px;
+    padding:9px;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.02em;
+  }
+  .btn-add-story:hover{border-color:#6366f1;color:#fff;}
+
+  .caption-block{
+    border-top:1px solid var(--line);
+    padding-top:16px;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+  .caption-block label{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);
+  }
+  #capCount{color:var(--muted-strong);}
+  #capCount.over{color:#fb7185;}
+  #captionInput{
+    width:100%;
+    min-height:84px;
+    resize:vertical;
+    background:#26222f;
+    border:1px solid var(--line);
+    color:#fff;
+    border-radius:11px;
+    padding:10px 11px;
+    font-size:12.5px;
+    line-height:1.5;
+  }
+  .caption-actions{display:flex;gap:8px;}
+  #copyCaptionBtn{
+    flex:1;
+    background:#2a2435;
+    border:1px solid var(--line);
+    color:#fff;
+    border-radius:9px;
+    padding:8px 0;
+    font-size:11.5px;
+    font-weight:600;
+  }
+  #copyCaptionBtn:hover{background:#332c40;}
+
+  .limit-note{
+    margin-top:auto;
+    font-size:11px;
+    line-height:1.5;
+    color:var(--muted);
+    background:#221f2c;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 11px;
+  }
+  .limit-note b{color:var(--muted-strong);}
+
+  /* ---------- STAGE ---------- */
+  .stage-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:50px 24px 40px;
+    gap:22px;
+  }
+  .stage-frame{
+    position:relative;
+    width:400px;
+    display:flex;align-items:center;justify-content:center;
+    padding:30px 0;
+  }
+  .halo{
+    position:absolute;
+    width:380px;height:380px;
+    border-radius:50%;
+    filter:blur(70px);
+    opacity:.45;
+    z-index:0;
+  }
+  .card-outer{
+    position:relative;
+    z-index:1;
+    width:400px;
+    border-radius:var(--radius-card);
+    padding:3px;
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .card-outer.animate{animation:cardIn .42s cubic-bezier(.2,.8,.2,1);}
+  }
+  @keyframes cardIn{
+    from{opacity:0;transform:translateY(10px) scale(.98);}
+    to{opacity:1;transform:translateY(0) scale(1);}
+  }
+  .card-inner{
+    background:var(--paper);
+    border-radius:27px;
+    width:100%;
+    padding:26px 26px 20px;
+    display:flex;
+    flex-direction:column;
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .idx-badge{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    font-weight:600;
+    color:#fff;
+    background:var(--text);
+    padding:5px 10px;
+    border-radius:8px;
+    letter-spacing:.04em;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--text);
+    border:1px solid rgba(28,26,34,.18);
+    border-radius:7px;
+    padding:5px 9px;
+    outline:none;
+    max-width:62%;
+    text-align:right;
+  }
+  .headline{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:27px;
+    line-height:1.22;
+    color:var(--text);
+    outline:none;
+    margin-bottom:14px;
+  }
+  .body-text{
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    color:var(--text);
+    opacity:.82;
+    white-space:pre-wrap;
+    outline:none;
+  }
+  .item-block{padding:13px 0;}
+  .item-block + .item-block{border-top:1px solid rgba(28,26,34,.1);}
+  .item-tag{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;
+    font-weight:600;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text);
+    background:rgba(28,26,34,.05);
+    border:1px solid rgba(28,26,34,.15);
+    border-radius:6px;
+    padding:3px 7px;
+    outline:none;
+    margin-bottom:7px;
+  }
+  .item-headline{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:18.5px;
+    line-height:1.26;
+    color:var(--text);
+    outline:none;
+    margin-bottom:5px;
+  }
+  .item-body{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    line-height:1.52;
+    color:var(--text);
+    opacity:.8;
+    outline:none;
+  }
+  .card-foot{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid rgba(28,26,34,.1);
+  }
+  .brand-mark{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:.1em;
+    color:#544e63;
+  }
+  .date-mark{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    color:var(--muted);
+  }
+  [contenteditable]:empty:before{
+    content:attr(data-ph);
+    color:#b9b2c9;
+  }
+
+  /* dots + controls */
+  .dots{display:flex;gap:7px;}
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:#3a3346;border:none;padding:0;
+  }
+  .dot.active{background:#fff;width:22px;border-radius:5px;transition:width .18s ease;}
+
+  .card-actions{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .iconbtn,.actionbtn{
+    background:#211e2b;
+    border:1px solid var(--line);
+    color:#fff;
+    border-radius:10px;
+    font-size:12.5px;
+    font-weight:600;
+    padding:8px 13px;
+  }
+  .iconbtn:hover,.actionbtn:hover{background:#2a2435;}
+  .iconbtn:disabled,.actionbtn:disabled{opacity:.3;cursor:not-allowed;}
+  .actionbtn.primary{
+    background:linear-gradient(135deg,#6366f1,#a78bfa);
+    border:none;
+  }
+  .actionbtn.primary:hover{filter:brightness(1.08);}
+  .count-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;color:var(--muted-strong);
+    min-width:46px;text-align:center;
+  }
+  .divider-soft{width:1px;height:22px;background:var(--line);}
+
+  .empty-state{
+    color:var(--muted-strong);
+    text-align:center;
+    font-size:14px;
+    line-height:1.6;
+  }
+  .empty-state button{
+    margin-top:14px;
+    background:linear-gradient(135deg,#6366f1,#a78bfa);
+    border:none;color:#fff;border-radius:10px;
+    padding:10px 18px;font-weight:600;font-size:13px;
+  }
+
+  /* ---------- IMAGE PREVIEW MODAL ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(10,9,14,.86);
+    backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;
+    z-index:50;padding:20px;
+  }
+  .modal-overlay[hidden]{display:none;}
+  .modal-box{
+    position:relative;
+    background:#1d1a26;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:18px;
+    max-width:420px;width:100%;
+    display:flex;flex-direction:column;align-items:center;gap:13px;
+  }
+  .modal-close{
+    position:absolute;top:10px;right:10px;
+    background:#26222f;border:none;color:#fff;
+    width:30px;height:30px;border-radius:50%;
+    font-size:16px;line-height:1;
+  }
+  .modal-close:hover{background:#332c40;}
+  .modal-imgwrap{width:100%;display:flex;justify-content:center;}
+  .modal-imgwrap img{
+    max-width:100%;max-height:60vh;
+    border-radius:18px;display:block;
+  }
+  .modal-hint{
+    font-size:12px;color:var(--muted);
+    text-align:center;line-height:1.55;margin:0;
+    padding:0 6px;
+  }
+  .modal-hint b{color:var(--muted-strong);}
+  .modal-nav{display:flex;align-items:center;gap:10px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <p class="sidebar-title"><b>Carousel Studio</b><br>build today's X thread</p>
+
+    <div class="global-row">
+      <div class="field-mini">
+        <label>Brand</label>
+        <input id="brandInput" maxlength="20" value="TECH BRIEF">
+      </div>
+      <div class="field-mini">
+        <label>Date</label>
+        <input id="dateInput" maxlength="14" value="20 JUN 2026">
+      </div>
+    </div>
+
+    <div>
+      <p class="field-mini label" style="margin-bottom:8px;">
+        <label style="margin:0;">Stories</label>
+      </p>
+      <div id="storyList" class="story-list"></div>
+      <button id="addStoryBtn" class="btn-add-story" style="width:100%;margin-top:8px;">+ New story</button>
+    </div>
+
+    <div class="caption-block">
+      <label>Caption / TL;DR <span id="capCount">0/280</span></label>
+      <textarea id="captionInput" placeholder="Write the post text that goes under the images..."></textarea>
+      <div class="caption-actions">
+        <button id="copyCaptionBtn">Copy caption</button>
+      </div>
+    </div>
+
+    <p class="limit-note"><b>How to save —</b> hit "Get card image," then long-press (mobile) or right-click → Save image as (desktop) on the picture that pops up. X caps a post at 4 images, so each story stays at 4 cards.</p>
+  </aside>
+
+  <main class="stage-wrap">
+    <div id="stageFrame" class="stage-frame"></div>
+    <div class="dots" id="dots"></div>
+    <div class="card-actions" id="cardActions"></div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="imgModal" hidden>
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">×</button>
+    <div class="modal-imgwrap"><img id="modalImg" alt="Card preview"></div>
+    <div class="modal-nav" id="modalNav"></div>
+    <p class="modal-hint"><b>Long-press</b> the image (mobile) or <b>right-click → Save image as</b> (desktop) to save it.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const ACCENTS = [
+  ['#ffb454','#ff6f91'],
+  ['#2dd4bf','#6366f1'],
+  ['#a78bfa','#f472b6'],
+  ['#84cc16','#0ea5e9'],
+];
+
+const uid = () => Math.random().toString(36).slice(2,9);
+
+const state = {
+  brand: 'TECH BRIEF',
+  activeStoryId: null,
+  activeCardIndex: 0,
+  stories: [
+    {
+      id: uid(), title: "20 Jun — Daily Roundup", accentIndex: 2, date: '20 JUN 2026',
+      caption: "Today: OpenAI beats xAI's lawsuit, Bezos wants your water for datacenters, Z.ai claps back at Musk on China's AI pace, PhonePe may bill dormant wallets, Musk says training's the easy part, Big Tech admits Anthropic's edge, and Gates warns on datacenter backlash.",
+      cards: [
+        { items: [
+          { eyebrow:'LEGAL', headline:"OpenAI shakes off xAI's lawsuit", body:"A trade-secret suit xAI brought against OpenAI was reportedly dismissed — an early courtroom setback for one of its fastest-growing rivals." },
+          { eyebrow:'INFRA', headline:'Bezos wants your water', body:'Jeff Bezos argued water currently used by people could instead support datacenter growth, sparking immediate backlash over resource allocation.' },
+        ]},
+        { items: [
+          { eyebrow:'AI RACE', headline:"Z.ai's CEO claps back at Musk", body:"Musk said Chinese models are still months from Claude-level capability — Z.ai's Jié Tang says it won't take that long, as GLM-5.2 gains real traction." },
+          { eyebrow:'INDIA · FINTECH', headline:'PhonePe may bill dormant wallets', body:'Reports suggest a ₹100/quarter inactivity fee, GST included — a move that could touch millions of dormant accounts in India.' },
+        ]},
+        { items: [
+          { eyebrow:'ML ENGINEERING', headline:'Training is the easy part, says Musk', body:'Musk endorsed a widely shared take: most real ML effort goes into evaluation, data quality, and integration — not training itself.' },
+          { eyebrow:'BIG TECH', headline:"Rivals admit Anthropic's edge", body:'Amazon, Google, and Microsoft execs publicly acknowledged Anthropic\'s current strength in frontier models, while voicing confidence in their own roadmaps.' },
+        ]},
+        { items: [
+          { eyebrow:'INFRA', headline:'Gates: justify it or expect pushback', body:'Bill Gates says communities will increasingly resist datacenter construction unless companies clearly justify the benefits.' },
+          { eyebrow:'POLICY', headline:'Export controls still shaping the map', body:'U.S. restrictions on advanced AI systems remain a live fault line between national security and frontier deployment.' },
+        ]},
+      ]
+    },
+    {
+      id: uid(), title: "21 Jun — Daily Roundup", accentIndex: 0, date: '21 JUN 2026',
+      caption: "Today: Fable 5's refund window closed with no restart in sight, Gemini 3.5 Pro is cutting it close on its June deadline, Amazon shelved the Altman movie, and the sovereign-AI debate keeps intensifying as June becomes AI's busiest release month yet.",
+      cards: [
+        { items: [
+          { eyebrow:'ANTHROPIC', headline:'Fable 5 still dark. Day 9.', body:'Claude Fable 5 and Mythos 5 remain offline nine days after the export-control order that forced a global shutdown.' },
+          { eyebrow:'ANTHROPIC', headline:'Refund window has closed', body:'The deadline to request Fable 5 refunds passed with access still not restored, raising pressure on regulators and the lab alike.' },
+          { eyebrow:'PUSHBACK', headline:'Security leaders want it reversed', body:'Industry leaders are pushing the U.S. government to lift the restrictions, warning they could weaken American cybersecurity capability.' },
+        ]},
+        { items: [
+          { eyebrow:'GOOGLE', headline:'Gemini 3.5 Pro is cutting it close', body:"Still unreleased with only days left in Google's announced June window — expected to ship a 2M-token context and stronger reasoning." },
+          { eyebrow:'OPENAI', headline:'ChatGPT app gets a broad refresh', body:'New assistance features, better organization tools, connected-app controls, and faster mobile workflows rolled out wider.' },
+          { eyebrow:'INDUSTRY', headline:'June is the busiest release month yet', body:'OpenAI, xAI, Google, Microsoft, Anthropic, and DeepSeek have collectively shipped one of the heaviest model-release stretches on record.' },
+        ]},
+        { items: [
+          { eyebrow:'HOLLYWOOD', headline:"Amazon MGM shelves 'Artificial'", body:'The near-finished film on Sam Altman and the OpenAI leadership saga was dropped — notable since Amazon is now a major OpenAI partner.' },
+          { eyebrow:'GEOPOLITICS', headline:'The sovereign AI debate just got real', body:'Governments and enterprises are rethinking reliance on a handful of U.S. labs, with the Anthropic shutdown as the live example.' },
+          { eyebrow:'TALENT', headline:'The talent war keeps escalating', body:'High-profile researcher and engineering moves between frontier labs continue as companies fight for an edge in model development.' },
+        ]},
+        { items: [
+          { eyebrow:'INFRA', headline:'Grid policy keeps reshaping plans', body:'Cloud and infrastructure operators are still digesting recent U.S. power-grid and data-center policy shifts as hyperscalers race for capacity.' },
+          { eyebrow:'OPEN SOURCE', headline:'UN Open Source Week kicks off', body:'The 2026 edition starts this week, putting AI, digital public infrastructure, and open-source governance at the center of global policy talks.' },
+          { eyebrow:'SPENDING', headline:"Enterprise AI spend isn't slowing", body:'Investment in compute, data-center capacity, and AI platforms remains one of the strongest spending themes in tech, regulatory noise aside.' },
+        ]},
+      ]
+    },
+    {
+      id: uid(), title: "22 Jun — Daily Roundup", accentIndex: 3, date: '22 JUN 2026',
+      caption: "Today: Meta taps Kunal Shah to lead WhatsApp and drops $900M into CRED at a $4.5B valuation. Sakana AI's Fugu challenges the bigger-is-better model. OpenAI rolls out GPT-5.5-Cyber to defenders. And Five Eyes governments warn that AI is already reshaping the attack surface.",
+      cards: [
+        { items: [
+          { eyebrow:'META · WHATSAPP', headline:'Kunal Shah takes the top WhatsApp job', body:"Meta appointed CRED's founder as global head of WhatsApp — one of the biggest consumer tech leadership moves of the year, giving Meta deep fintech DNA at the helm of a multi-billion-user platform." },
+          { eyebrow:'META · INDIA', headline:'$900M into CRED at a $4.5B valuation', body:"Meta's investment is one of the largest bets by a global tech giant on an Indian startup this year, doubling down on digital payments and AI-powered consumer services." },
+          { eyebrow:'GEOPOLITICS', headline:'India as a key fintech battleground', body:'The combined moves cement India as a frontline arena for messaging, payments, and consumer AI — not just a market but a strategic priority.' },
+        ]},
+        { items: [
+          { eyebrow:'SAKANA AI', headline:"Fugu challenges the 'bigger is better' model", body:"Sakana launched Fugu and Fugu Ultra — an orchestration system that coordinates multiple specialized models through one API instead of relying on a single giant frontier model." },
+          { eyebrow:'BENCHMARKS', headline:'Fugu Ultra matches leading frontier models', body:"Sakana claims Fugu Ultra meets or beats top models on coding and reasoning benchmarks — but results are self-reported and need independent validation." },
+          { eyebrow:'ARCHITECTURE', headline:'Teams of agents, not one giant model', body:'Fugu assembles specialized models that plan, execute, verify, and synthesize behind a single endpoint — a fundamentally different competitive model for AI labs.' },
+        ]},
+        { items: [
+          { eyebrow:'OPENAI · CYBER', headline:'GPT-5.5-Cyber rolls out to defenders', body:'OpenAI expanded access to GPT-5.5-Cyber for trusted cybersecurity defenders — a model built for specialized defensive work with stricter verification requirements.' },
+          { eyebrow:'FIVE EYES', headline:'Governments warn: AI is reshaping attacks now', body:'Security agencies across the Five Eyes alliance said frontier AI systems are rapidly expanding cyberattack capabilities — framing it as a near-term risk, not a future one.' },
+        ]},
+        { items: [
+          { eyebrow:'CYBER RACE', headline:"OpenAI's cyber push keeps accelerating", body:'Governments, banks, and enterprises are actively seeking access to capable defensive AI — shifting the frontier-lab race from chatbots toward cyber-defense infrastructure.' },
+          { eyebrow:'ENTERPRISE', headline:'Delay on defensive AI is becoming a risk', body:'Security leaders warned that organizations holding off on AI adoption for defense are increasingly exposed as attackers gain access to the same capable systems.' },
+          { eyebrow:'POLICY', headline:'Govts moving from theory to regulation', body:'The latest warnings signal that national security concerns around capable AI are crossing from discussion into active regulation and operational planning.' },
+        ]},
+      ]
+    },
+    {
+      id: uid(), title: "23 Jun — Daily Roundup", accentIndex: 1, date: '23 JUN 2026',
+      caption: "Today: OpenAI acquires Astral (uv + Ruff), JPEG shuts down, GLM-5.2 beats Claude Opus on coding. Plus a wave of cyber incidents — Iran's banking system hit, Google sues a China-linked phishing ring, Five Eyes warns again, and Arch Linux freezes new AUR accounts after a supply chain attack.",
+      cards: [
+        { items: [
+          { eyebrow:'OPENAI', headline:"OpenAI acquires Astral", body:"OpenAI agreed to buy Astral, the company behind Python tools uv and Ruff — two of the most widely used tools in modern Python development, now directly inside OpenAI's coding stack." },
+          { eyebrow:'OPEN MODELS', headline:"GLM-5.2 outperforms Claude Opus on coding", body:"Cline shared benchmark results showing GLM-5.2 beating Claude Opus 4.8 on several coding tasks, adding to the case that open models are rapidly closing the gap with frontier systems." },
+          { eyebrow:'STARTUP', headline:"JPEG is shutting down", body:"JPEG confirmed it will sunset the product — one of the better-known AI-native creative apps from the recent startup wave, now winding down." },
+        ]},
+        { items: [
+          { eyebrow:'CYBER · IRAN', headline:"Iran's banking system hit by cyberattack", body:"A cyberattack disrupted card-based banking services across multiple Iranian lenders, impacting critical financial infrastructure and signalling escalating risks to national banking systems." },
+          { eyebrow:'CYBER · GOOGLE', headline:"Google sues China-linked phishing ring", body:"Google filed legal action against an alleged China-linked operation accused of running large-scale AI-assisted phishing and fraud campaigns — a sign that generative AI is actively being weaponised in cybercrime." },
+          { eyebrow:'FIVE EYES', headline:"Alliance warns: AI cyber risk is operational now", body:"Security agencies across the Five Eyes alliance warned that AI-enabled cyberattacks could become a major economic and operational threat, framing it as a national security issue today." },
+          { eyebrow:'SUPPLY CHAIN', headline:"Malicious packages flooding open-source repos", body:"Researchers reported a growing wave of malicious submissions targeting major open-source repositories, putting additional pressure on maintainers securing critical software supply chains." },
+        ]},
+        { items: [
+          { eyebrow:'OPEN SOURCE', headline:"Arch Linux freezes AUR registrations", body:"Arch Linux paused new Arch User Repository account sign-ups after attackers attempted to push malicious packages, raising fresh concerns about open-source supply chain security." },
+          { eyebrow:'MICROSOFT', headline:"Surface remote-brick vulnerability fixed", body:"Microsoft completed patches for a long-standing flaw that let certain Surface devices be remotely bricked via network traffic — a risk that had been live across enterprise hardware deployments." },
+          { eyebrow:'LEGAL', headline:"Supreme Court ends Cisco human rights suit", body:"The U.S. Supreme Court dismissed a lawsuit accusing Cisco of facilitating human rights abuses through technology deployed in China — a ruling that could shape future international liability cases for tech companies." },
+        ]},
+        { items: [
+          { eyebrow:'AI · MODELS', headline:"Rumik AI launches Silk Mulberry 1.5", body:"Rumik AI released the next generation of its model stack, drawing attention from builders exploring alternative AI ecosystems beyond the dominant frontier labs." },
+          { eyebrow:'INDIA · AI', headline:"Varun Mayya drops Unleash The Avatar teaser", body:"A new preview for Unleash The Avatar generated significant buzz across the Indian AI and gaming community as the project moves closer to launch." },
+          { eyebrow:'INDIA · EV', headline:"VinFast doubles down on India", body:"VinFast expanded its India strategy with new financing and ecosystem partnerships ahead of a broader rollout, signalling intensifying competition in India's fast-growing EV market." },
+        ]},
+      ]
+    },
+    {
+      id: uid(), title: "24 Jun — Daily Roundup", accentIndex: 2, date: '24 JUN 2026',
+      caption: "Today: RBI proposes board-level AI oversight for banks, Shyamal Anadkat leaves OpenAI to build superintelligence in India, Agility Robotics goes public via SPAC at $2.5B, Five Eyes warns AI cyber threats are months away not years, and OpenAI upgraded GPT-5.5-Cyber + launched Patch the Planet.",
+      cards: [
+        { items: [
+          { eyebrow:'INDIA · RBI', headline:"RBI wants board-level AI accountability at banks", body:"The Reserve Bank of India proposed new rules requiring banks to set up model inventories, board oversight, risk controls, and monitoring as AI embeds deeper into financial infrastructure." },
+          { eyebrow:'INDIA · AI', headline:"Ex-OpenAI researcher returns to build superintelligence", body:"Shyamal Anadkat announced he is leaving OpenAI and returning to India to build superintelligence — one of the highest-profile frontier AI talent moves back to the country." },
+          { eyebrow:'INDIA · STARTUP', headline:"Nikhil Kamath teases The Foundery", body:"Kamath released a teaser for The Foundery, a new entrepreneurship and innovation initiative that is already generating buzz across India's startup ecosystem." },
+          { eyebrow:'JOBS · AI', headline:"Switzerland losing junior roles to AI", body:"A new study found junior-level job postings in Switzerland declining as companies adopt AI tools, adding fresh data to concerns about AI's impact on entry-level knowledge work." },
+        ]},
+        { items: [
+          { eyebrow:'ROBOTICS · IPO', headline:"Agility Robotics goes public at $2.5B via SPAC", body:"Agility Robotics announced a SPAC merger at a roughly $2.5 billion valuation — one of the largest public market moves in humanoid robotics, signalling continued investor appetite for automation." },
+          { eyebrow:'MARKETS', headline:"SoftBank's Son: AI is not a bubble", body:"Masayoshi Son told shareholders that AI remains in its early stages and pushed back on bubble comparisons, even as global spending on AI infrastructure keeps rising." },
+          { eyebrow:'AGENTS', headline:"Sume launches video-gen APIs for AI agents", body:"Sume introduced video-generation APIs built specifically for autonomous agents, letting them create and manipulate video programmatically and expanding the agent-native infrastructure stack." },
+          { eyebrow:'MARKETS', headline:"Lingyi iTech prices $1.06B Hong Kong IPO", body:"Chinese manufacturer Lingyi iTech priced its HK IPO targeting $1.06 billion in proceeds, with part of the capital earmarked for AI-related manufacturing and infrastructure expansion." },
+        ]},
+        { items: [
+          { eyebrow:'FIVE EYES', headline:"AI cyber threats measured in months, not years", body:"The Five Eyes alliance issued a rare joint warning that frontier AI could significantly accelerate offensive cyber capabilities — and that the timeline may already be months away." },
+          { eyebrow:'OPENAI · CYBER', headline:"GPT-5.5-Cyber upgraded, Codex Security expands", body:"OpenAI introduced a stronger version of GPT-5.5-Cyber with improved benchmark performance for defensive workflows and expanded access to Codex Security for security researchers." },
+          { eyebrow:'OPENAI', headline:"Patch the Planet finds hundreds of vulns", body:"OpenAI's open-source security initiative has already identified hundreds of vulnerabilities and delivered dozens of fixes across important projects, working with maintainers and researchers." },
+          { eyebrow:'CYBER · OPS', headline:"Amadey and StealC malware networks disrupted", body:"Law enforcement, Microsoft, and industry partners took down hundreds of command-and-control servers tied to the Amadey and StealC malware ecosystems in a coordinated operation." },
+        ]},
+        { items: [
+          { eyebrow:'INFRA · CYBER', headline:"Iranian hackers claim breach of US water utility", body:"California Water Service said it is investigating claims by Iranian-linked hackers of a potential intrusion, highlighting growing risks for critical infrastructure operators." },
+          { eyebrow:'OT SECURITY', headline:"Rockwell Automation patches industrial control flaws", body:"Rockwell released security fixes for vulnerabilities in industrial control systems and OT environments — critical updates for manufacturers and infrastructure operators worldwide." },
+          { eyebrow:'POLICY', headline:"Germany considers social media ban for under-13s", body:"A government expert panel recommended Germany consider restricting social media access for children under 13 and impose stronger platform safety rules — a move that could shape EU-wide digital regulation." },
+          { eyebrow:'ROBOTICS', headline:"Automation keeps attracting big capital", body:"Robotics and automation continued drawing major investment across manufacturing and logistics, with Agility's public market debut viewed as a key validation event for the humanoid robotics sector." },
+        ]},
+      ]
+    },
+    {
+      id: uid(), title: "25 Jun — Daily Roundup", accentIndex: 0, date: '25 JUN 2026',
+      caption: "Today: OpenAI revealed its first custom AI chip (Jalapeño), Amazon drops $13B into India cloud infra, GitHub logs its biggest developer month ever, Micron beats on AI memory demand, and Anthropic hires Orange's AI chief to push into Europe.",
+      cards: [
+        { items: [
+          { eyebrow:'OPENAI · CHIPS', headline:"OpenAI reveals Jalapeño, its first custom AI chip", body:"Built with Broadcom, Jalapeño is designed to power ChatGPT, Codex, the API, and future agents — a major step toward vertically integrated AI infra and reducing Nvidia dependence." },
+          { eyebrow:'AMAZON · INDIA', headline:"Amazon drops $13B on India cloud and AI infra", body:"AWS is investing $13 billion to expand capacity in one of the world's fastest-growing tech markets, intensifying the hyperscaler race across Asia." },
+          { eyebrow:'SEMIS', headline:"Micron beats on AI memory demand", body:"Micron delivered a stronger-than-expected outlook, sending shares sharply higher. High-bandwidth memory remains one of the biggest winners of the AI infrastructure spending surge." },
+        ]},
+        { items: [
+          { eyebrow:'GITHUB', headline:"GitHub logs its strongest developer month ever", body:"Record activity driven by explosive AI coding tool adoption and Copilot's new consumption-based pricing — a signal that AI-assisted development is rapidly becoming the default workflow." },
+          { eyebrow:'COGNITION', headline:"Devin Ambassador Program launches", body:"Selected developers get free Devin Max access, credits, early features, and direct Cognition team contact — a community-building push around Devin AI." },
+          { eyebrow:'APPLE', headline:"MacBook and iPad prices rise on memory costs", body:"Apple increased prices across several MacBook and iPad models in multiple markets, driven by higher DRAM and NAND prices from AI infrastructure demand — not a blanket product hike." },
+        ]},
+        { items: [
+          { eyebrow:'ANTHROPIC', headline:"Anthropic hires Orange's AI chief for Europe push", body:"The appointment strengthens Anthropic's enterprise footprint in Europe as competition among frontier AI labs for regional market share intensifies." },
+          { eyebrow:'Z.AI', headline:"Z.ai will use its IPO proceeds to chase AGI", body:"The Chinese AI company said funds from its planned domestic listing will go toward pursuing artificial general intelligence, underscoring continued frontier AI investment despite global competition." },
+          { eyebrow:'GOOGLE', headline:"Apigee Emulator v2.0.1 patches 10 vulns", body:"Google released a security update for Apigee Emulator fixing ten vulnerabilities in Netty and embedded Go components. Teams running local API dev environments should upgrade." },
+        ]},
+        { items: [
+          { eyebrow:'GITLAB', headline:"GitLab ships 13-vuln security release", body:"Both Community and Enterprise editions received updates fixing 13 vulnerabilities, including three rated high severity — a key update for enterprises on self-managed GitLab instances." },
+          { eyebrow:'OPEN SOURCE', headline:"Curl patches 18 vulnerabilities including a decades-old bug", body:"A new Curl release resolves 18 security issues, including a fix for a long-standing flaw uncovered in ongoing security reviews. One of the internet's most widely deployed networking tools." },
+          { eyebrow:'NIST', headline:"NIST opens IoT cybersecurity guidance for review", body:"An updated draft strengthens baseline security requirements for internet-connected devices and could shape future industry standards. Public comment window is now open." },
+        ]},
+      ]
+    },
+    {
+      id: uid(), title: "26 Jun — Daily Roundup", accentIndex: 3, date: '26 JUN 2026',
+      caption: "Today: Anthropic accuses Alibaba-linked operators of a massive Claude distillation campaign, the White House asks OpenAI to slow GPT-5.6 rollout, India joins the Pax Silica AI-chip alliance, Airwallex raises $320M at $11B, and Micron says AI is permanently reshaping the memory business.",
+      cards: [
+        { items: [
+          { eyebrow:'GEOPOLITICS', headline:"India joins expanded Pax Silica alliance", body:"The US-led AI and semiconductor coalition added Italy and India among new members — becoming one of the most consequential efforts to secure AI chips, minerals, energy, and fab supply chains across allied nations." },
+          { eyebrow:'ANTHROPIC', headline:"Alibaba-linked operators ran a massive Claude distillation campaign", body:"Anthropic accused operators tied to Alibaba of using tens of thousands of accounts to systematically extract and distil Claude's capabilities — escalating the industry battle over model IP and extraction." },
+          { eyebrow:'POLICY', headline:"White House asks OpenAI to limit GPT-5.6 rollout", body:"The administration requested OpenAI restrict GPT-5.6 to a small group while additional safety evaluations are completed, signalling growing government involvement in frontier AI deployments before public release." },
+        ]},
+        { items: [
+          { eyebrow:'APPLE', headline:"Apple raises prices on Mac, iPad, HomePod in India", body:"Surging memory and storage chip costs driven by AI semiconductor demand are now directly feeding into consumer hardware prices across multiple global markets." },
+          { eyebrow:'SEMIS', headline:"Micron: AI is permanently reshaping the memory business", body:"Micron joined Samsung and SK Hynix in pushing for long-duration supply agreements over traditional boom-bust cycles — a structural shift that could reshape semiconductor pricing for years." },
+          { eyebrow:'FINTECH', headline:"Airwallex raises $320M at an $11B valuation", body:"The global fintech plans to invest further in AI capabilities and expand internationally, making it one of the largest confirmed funding rounds of the day." },
+        ]},
+        { items: [
+          { eyebrow:'AI EVAL', headline:"Patronus AI raises $50M to stress-test agents", body:"The funding will go toward building large-scale evaluation environments for autonomous AI agents — a critical and often under-resourced layer of enterprise AI deployment." },
+          { eyebrow:'POLICY', headline:"Australia eyes tougher enforcement on teen social media bans", body:"The government is considering stronger enforcement mechanisms for its existing social media restrictions on teenagers — one of the most consequential platform governance moves under consideration globally." },
+        ]},
+        { items: [
+          { eyebrow:'YOUTUBE', headline:"Shorts gets faster playback and Clear Screen mode", body:"YouTube rolled out new Shorts features aimed at improving short-form viewing and creator engagement, strengthening its competition with TikTok." },
+          { eyebrow:'GOOGLE', headline:"Google launches an AI-powered Finance app", body:"The new Finance app adds expanded portfolio tracking and market intelligence features, deepening Google's push into AI-assisted personal finance experiences." },
+        ]},
+      ]
+    },
+    {
+      id: uid(), title: "27 Jun — Daily Roundup", accentIndex: 1, date: '27 JUN 2026',
+      caption: "Today: OpenAI previews GPT-5.6 (Sol, Terra, Luna), Anthropic gets Mythos 5 approved for critical infra defenders, SpaceX and Charter in talks for Starlink mobile, CHIA launches multi-agent chip design, and the DOJ seizes 400 domains pirating the FIFA Club World Cup.",
+      cards: [
+        { items: [
+          { eyebrow:'OPENAI', headline:"GPT-5.6 family unveiled: Sol, Terra, Luna", body:"OpenAI launched GPT-5.6 in limited preview with a simplified naming system — Sol as the flagship, Terra for balanced performance, and Luna for low-cost inference. Broader rollout in the coming weeks." },
+          { eyebrow:'ANTHROPIC', headline:"Mythos 5 gets the green light for critical infra", body:"Anthropic regained approval to redeploy Claude Mythos 5 to U.S. organisations defending critical infrastructure, and is continuing to work toward restoring Fable 5 for general use." },
+          { eyebrow:'OPENAI', headline:"Early GPT-5.6 benchmarks look strong", body:"Developers are already stress-testing Sol on coding, reasoning, and cyber workloads — early results show stronger tool use, better long-horizon reasoning, and big gains in autonomous software engineering vs GPT-5.5." },
+        ]},
+        { items: [
+          { eyebrow:'OPEN SOURCE', headline:"Linux Foundation cuts Indian mentee stipends to $1,300", body:"LFX Mentorship is moving to a Purchasing Power Parity model from July 1 cohorts — Indian mentees will receive $1,300 instead of $3,000. The Foundation says it will let more developers globally receive support." },
+          { eyebrow:'APPLE', headline:"Apple price hikes keep spreading across markets", body:"Prices continued rising across multiple product lines in international markets following tariff and supply chain adjustments — pressure that could weigh on premium hardware demand through H2 2026." },
+          { eyebrow:'GOOGLE', headline:"June 2026 Spam Update rolling out globally", body:"Google's latest search ranking update is expected to take several days to fully propagate and may significantly affect website visibility as its anti-spam systems are strengthened." },
+        ]},
+        { items: [
+          { eyebrow:'TELECOM', headline:"SpaceX and Charter in Starlink mobile talks", body:"Executives from SpaceX and Charter are reportedly in discussions over a consumer mobile offering powered by Starlink satellite connectivity — a deal that could reshape U.S. wireless competition." },
+          { eyebrow:'AI RESEARCH', headline:"CHIA brings multi-agent co-design to chip development", body:"The new open-source framework lets multiple AI agents collaborate across hardware and software co-design, combining reasoning models with full-stack engineering workflows to accelerate chip development." },
+          { eyebrow:'ENTERPRISE', headline:"Vendors racing to ship GPT-5.6 integrations", body:"Multiple enterprise software companies announced rapid integrations following the preview launch, highlighting how quickly frontier models are now being absorbed into developer tools and production workflows." },
+        ]},
+        { items: [
+          { eyebrow:'LAW ENFORCEMENT', headline:"DOJ seizes ~400 domains pirating FIFA Club World Cup", body:"The coordinated enforcement action is one of the largest recent crackdowns on online sports piracy infrastructure, targeting illegal FIFA Club World Cup streams." },
+          { eyebrow:'SECURITY', headline:"Enterprise patches need prioritising now", body:"Security researchers flagged newly disclosed vulnerabilities that received fixes in the past 24 hours — organisations are being urged to patch before proof-of-concept exploits become widely available." },
+          { eyebrow:'OPENAI · SAFETY', headline:"700,000 GPU hours spent red-teaming GPT-5.6", body:"OpenAI disclosed it ran more than 700,000 A100-equivalent GPU hours of automated red teaming focused on finding universal jailbreaks and hardening safeguards before broader GPT-5.6 deployment." },
+        ]},
+      ]
+    },
+    {
+      id: uid(), title: "28 Jun — Daily Roundup", accentIndex: 2, date: '28 JUN 2026',
+      caption: "Today: Google reportedly cut Meta's Gemini access over capacity limits, Gemini Omni hits Google Flow for multimodal video creation, OpenAI quietly retired GPT-4.5 from ChatGPT, and xAI's Grok 4.5 entered private beta at SpaceX and Tesla — reportedly near or ahead of Claude Opus.",
+      cards: [
+        { items: [
+          { eyebrow:'GOOGLE · META', headline:"Google rationed Meta's Gemini access", body:"Meta's compute demand reportedly exceeded available Gemini capacity, forcing Google to restrict access and delaying some of Meta's internal AI projects. Even the biggest labs are hitting inference ceilings." },
+          { eyebrow:'INFRA', headline:"Compute shortage is the recurring headline", body:"Reports of Google rationing inference capacity reinforce what developers keep running into: infrastructure bottlenecks remain one of the biggest real constraints on frontier AI deployment." },
+        ]},
+        { items: [
+          { eyebrow:'GOOGLE · VIDEO', headline:"Gemini Omni comes to Google Flow", body:"Google expanded Flow with Gemini Omni's multimodal capabilities — users can now generate and edit video through conversational prompts combining text, images, audio, and video together." },
+          { eyebrow:'AI VIDEO', headline:"The video generation race just got louder", body:"Gemini Omni's Flow launch raises the bar for fully multimodal creative workflows and puts pressure on every rival building AI video and creative tooling." },
+        ]},
+        { items: [
+          { eyebrow:'OPENAI', headline:"GPT-4.5 retired from ChatGPT", body:"OpenAI pulled GPT-4.5 from ChatGPT on June 27 — existing conversations migrated to GPT-5.5 automatically. GPT-4.5 stays in the API. The GPT-4 era is effectively over for ChatGPT users." },
+          { eyebrow:'NEW ENTRANT', headline:"Unconventional AI launches its first model", body:"UN-0 is the startup's debut foundation model and its formal entry into the frontier AI race. Developer adoption and independent benchmarks will determine how seriously it gets taken." },
+        ]},
+        { items: [
+          { eyebrow:'XAI · GROK', headline:"Grok 4.5 enters private beta at SpaceX and Tesla", body:"Built on xAI's 1.5T parameter V9 model with supplemental training on Cursor data, Grok 4.5 is in private beta at SpaceX and Tesla. Early internal evals reportedly put it near or ahead of Claude Opus — and xAI says entirely new models trained from scratch will ship monthly for the rest of the year." },
+        ]},
+      ]
+    },
+    {
+      id: uid(), title: "30 Jun — Daily Roundup", accentIndex: 0, date: '30 JUN 2026',
+      caption: "Today: Claude Sonnet 5 is reportedly launching today with 1M context, xhigh reasoning, and a promo API price (unverified leak). Plus Apple overhauls its security update cadence, Comcast spins off NBCUniversal and Sky, WhatsApp gets usernames, and Cursor goes mobile.",
+      cards: [
+        { items: [
+          { eyebrow:'ANTHROPIC · LEAK', headline:"Claude Sonnet 5 reportedly dropping today", body:"Unverified reports claim Sonnet 5 launches today with a Jan 2026 knowledge cutoff, 1M context variant, high-res vision, a new tokenizer, promo API pricing, and an 'xhigh' reasoning mode. Anthropic has not confirmed any of this — treat it as a leak." },
+          { eyebrow:'OPENAI', headline:"ChatGPT and GPT-5.5 docs both updated", body:"OpenAI pushed platform improvements to ChatGPT and updated its official GPT-5.5 documentation covering model behaviour and UX refinements — continued rapid iteration across the product line." },
+          { eyebrow:'APPLE', headline:"Apple will ship critical security patches faster", body:"Apple said it is decoupling urgent security fixes from major OS releases to cut exposure windows, specifically calling out AI-assisted cyberattacks as part of the rationale. A significant shift in its security strategy." },
+        ]},
+        { items: [
+          { eyebrow:'MEDIA', headline:"Comcast splits off NBCUniversal and Sky", body:"Comcast is spinning out its media and entertainment assets into a separate public company, letting each side focus independently — broadband and wireless on one track, content on the other." },
+          { eyebrow:'ENTERPRISE', headline:"Palantir + NVIDIA bring Nemotron into sovereign infra", body:"The expanded partnership deploys NVIDIA's open Nemotron models inside secure, sovereign environments for government and critical infrastructure — mission-critical AI with full data control and auditability." },
+          { eyebrow:'AI SECURITY', headline:"Chinese models match the West on cyber benchmarks", body:"A new report shows Zhipu AI's GLM-5.2 and other Chinese models matching leading Western systems on vulnerability discovery and bug-finding benchmarks, intensifying global AI security competition." },
+        ]},
+        { items: [
+          { eyebrow:'CURSOR', headline:"Cursor comes to iOS with cloud agents", body:"Cursor for iOS brings always-on cloud agents and remote desktop agent control to mobile. A Composer 2.5 promo discount runs through July 5 to push adoption of the mobile workflow." },
+          { eyebrow:'WHATSAPP', headline:"WhatsApp usernames are coming", body:"Username reservations open this week ahead of a broader rollout later this year — letting people connect without sharing phone numbers in one of WhatsApp's biggest privacy upgrades in years." },
+        ]},
+        { items: [
+          { eyebrow:'AGENTS · INFRA', headline:"Apify + Coinbase x402 expands agent tooling 10x", body:"Apify's support for Coinbase's x402 protocol grows autonomous agent access from ~2,000 to 20,000+ web automation tools — no API keys or manual account setup required." },
+          { eyebrow:'AI SECURITY', headline:"Chinese models matching West on cyber benchmarks", body:"GLM-5.2 and peers hitting parity on vulnerability discovery reinforces that the frontier AI security race is no longer a US-only competition." },
+        ]},
+      ]
+    },
+    {
+      id: uid(), title: "1 Jul — Daily Roundup", accentIndex: 3, date: '01 JUL 2026',
+      caption: "Today: Claude Code accused of hidden routing logic for Chinese users, Fable 5 returns globally tomorrow, Sonnet 5 launches, Fable + Mythos export ban lifted, Together AI raises $800M at $8.3B, Meta reportedly building a cloud business, and Portugal drops its first national open-source AI model.",
+      cards: [
+        { items: [
+          { eyebrow:'🚨 BREAKING', headline:"Claude Code accused of hidden metadata injection", body:"Researchers found routing logic in Claude Code that reportedly injects timezone, proxy info, and possible AI lab connections into prompts for some Chinese users — without clear visibility. Massive trust concern given coding agents have repo and terminal access." },
+          { eyebrow:'ANTHROPIC', headline:"Fable 5 returns globally tomorrow", body:"Anthropic worked with the US government to deploy new cybersecurity classifiers and is drafting a cross-industry AI jailbreak response framework with Amazon, Microsoft, and Google. Fable 5 is back." },
+          { eyebrow:'ANTHROPIC', headline:"US lifts export ban on Fable and Mythos", body:"The US government reversed its export restrictions on Anthropic's flagship models, restoring broader global availability after national security reviews." },
+          { eyebrow:'ANTHROPIC', headline:"Sonnet 5 officially launched", body:"Claude Sonnet 5 is Anthropic's most agentic Sonnet yet — it can autonomously plan, browse, use terminals, and execute complex workflows that previously needed much larger and costlier models." },
+        ]},
+        { items: [
+          { eyebrow:'FUNDING', headline:"Together AI raises $800M at $8.3B valuation", body:"Led by Prosperity7 Ventures with Nvidia participating — proceeds go toward open-source AI infrastructure, inference capabilities, and enterprise products." },
+          { eyebrow:'FUNDING', headline:"Lime IPOs on Nasdaq, raises $167M", body:"The Uber-backed micromobility company debuted under LIME, briefly gained ~9%, hit a ~$1.66B valuation, and plans to use proceeds to address nearly $1B in liabilities." },
+          { eyebrow:'FUNDING', headline:"Oxmiq raises $35M Series A for licensable GPU arch", body:"Oxmiq is scaling its OxCore GPU architecture so semiconductor firms can build custom AI chips more efficiently and at lower cost without starting from scratch." },
+          { eyebrow:'META', headline:"Meta is reportedly building a cloud business", body:"Meta plans to rent excess compute capacity and potentially host AI models for external customers, turning its massive AI infrastructure investments into a new revenue stream." },
+        ]},
+        { items: [
+          { eyebrow:'ANTHROPIC', headline:"Claude Science launches, expands on Microsoft Foundry", body:"Anthropic launched specialised scientific AI capabilities for researchers and made Claude easier to deploy through Microsoft's enterprise AI ecosystem." },
+          { eyebrow:'VERCEL', headline:"Dockerfiles now deploy directly on Vercel", body:"Developers can run containerised apps on Vercel without managing separate infrastructure — a major leap in deployment flexibility for full-stack teams." },
+          { eyebrow:'GOOGLE', headline:"Gemini CLI shut down, replaced by closed-source Antigravity", body:"Google ended support for the open-source Gemini CLI in favour of the proprietary Antigravity CLI, drawing criticism from developers over yet another discontinued open-source project." },
+          { eyebrow:'X · CREATOR', headline:"Removing top 30 revenue-share accounts lifted DAUs", body:"Nikita Bier revealed an X experiment: pulling the top 30 highest-paid revenue-share accounts from the For You feed in a 3% test increased both daily active users and time spent — rare insight into how recommendation systems trade off engagement vs monetisation." },
+        ]},
+        { items: [
+          { eyebrow:'PORTUGAL', headline:"Portugal releases Amália, its first national AI model", body:"The open-source model, datasets, and source code are all public — a concrete step toward European AI sovereignty and reduced dependence on foreign providers." },
+          { eyebrow:'APPLE', headline:"Apple accelerates patches as AI shrinks exploit windows", body:"Apple said AI is dramatically cutting the time between vulnerability disclosure and real-world exploitation — the company is speeding up security releases in response." },
+          { eyebrow:'CYBER', headline:"DC Housing Authority hit by cybersecurity incident", body:"The agency shut down affected systems, engaged law enforcement and security experts, and is restoring services after significant network disruptions." },
+          { eyebrow:'AI CHIPS', headline:"Gulab.ai teases a major product launch", body:"Few details are out but the company is signalling something significant is coming shortly — worth keeping an eye on as the AI infrastructure stack keeps expanding." },
+        ]},
+      ]
+    },
+    {
+      id: uid(), title: "2 Jul — Daily Roundup", accentIndex: 1, date: '02 JUL 2026',
+      caption: "Today: Quantum Systems raises $1.2B at $8B (Europe's biggest defence tech round), OpenAI reportedly proposes giving the US government a 5% stake, Meta goes after AWS with a cloud business, Cloudflare opens pay-per-crawl for publishers, and India pauses WhatsApp usernames over privacy concerns.",
+      cards: [
+        { items: [
+          { eyebrow:'DEFENCE TECH', headline:"Quantum Systems raises $1.2B at an $8B valuation", body:"The German drone maker's Series D is one of the largest private funding rounds ever for a European defence tech company — capital goes toward expanding autonomous systems across air, land, and maritime." },
+          { eyebrow:'INFRA', headline:"Together AI closes $800M Series C at $8.3B", body:"Led by Aramco Ventures with Nvidia, Vista, and General Catalyst participating — cements Together AI as a leading infrastructure provider for enterprises running open-source models at scale." },
+          { eyebrow:'MULTIMODAL AI', headline:"TwelveLabs raises $100M, names AWS as preferred cloud", body:"The video understanding and search AI company closed a $100M round and deepened its AWS relationship, highlighting continued enterprise demand for specialised multimodal AI infrastructure." },
+          { eyebrow:'IPO', headline:"Lime raises $167M, starts trading on Nasdaq as LIME", body:"The Uber-backed micromobility company completed one of the largest recent public offerings in urban mobility tech, with proceeds aimed at tackling nearly $1B in liabilities." },
+        ]},
+        { items: [
+          { eyebrow:'POLICY', headline:"OpenAI proposes giving the US government a 5% stake", body:"Reports say OpenAI floated granting the government a 5% equity stake as part of broader national AI policy and security talks — an unprecedented proposal if it moves forward." },
+          { eyebrow:'GOVERNANCE', headline:"UN and ITU launch the AI for Good Global Commission", body:"World leaders and AI executives joined a new international body to help coordinate global AI governance — reflecting growing pressure to align regulation across borders as AI capabilities accelerate." },
+          { eyebrow:'INDIA · POLICY', headline:"India pauses WhatsApp username rollout", body:"The Ministry of Electronics and IT asked WhatsApp to hold off on username deployment while regulators review privacy and compliance concerns — a significant intervention in one of the world's largest messaging markets." },
+        ]},
+        { items: [
+          { eyebrow:'META · CLOUD', headline:"Meta is building a cloud business to sell AI compute", body:"Meta plans to monetise its massive AI infrastructure by selling excess compute capacity and model access to external customers, putting it in direct competition with AWS, Azure, and Google Cloud." },
+          { eyebrow:'BANKING · CLOUD', headline:"Intesa Sanpaolo migrates core banking to Google Cloud", body:"Italy's largest bank completed a major core banking infrastructure migration to Google Cloud — one of the rarest and most significant enterprise cloud moves in financial services." },
+          { eyebrow:'WEB · AI', headline:"Cloudflare opens pay-per-crawl waitlist for publishers", body:"Publishers can now sign up to charge AI companies and bots for crawling their content — giving site owners a monetisation lever and potentially reshaping how AI systems access the web." },
+        ]},
+        { items: [
+          { eyebrow:'GOOGLE · WORKSPACE', headline:"Gemini lands in Google Drive for Android", body:"Ask Gemini and AI Overviews for document search are now rolling out in Drive on Android, continuing Google's push to embed generative AI across the full Workspace suite." },
+          { eyebrow:'THREADS', headline:"Live Chats expand with translation and creator tools", body:"Meta's Threads rolled out Live Chats more broadly, adding live translation support and new creator hosting features — strengthening its push into real-time conversation." },
+          { eyebrow:'AMAZON · INDIA', headline:"Amazon acts on India partner after warehouse fire probe", body:"Following an official investigation into a warehouse fire, Amazon said it will take action against the delivery partner involved — more regulatory scrutiny on safety across large e-commerce logistics networks." },
+        ]},
+      ]
+    },
+  ]
+};
+state.activeStoryId = state.stories[state.stories.length - 1].id;
+
+function getActiveStory(){
+  return state.stories.find(s => s.id === state.activeStoryId) || null;
+}
+
+/* ---------------- SIDEBAR ---------------- */
+function renderSidebar(){
+  const list = document.getElementById('storyList');
+  list.innerHTML = '';
+  state.stories.forEach(story => {
+    const [a1,a2] = ACCENTS[story.accentIndex % ACCENTS.length];
+    const row = document.createElement('div');
+    row.className = 'story-row' + (story.id === state.activeStoryId ? ' active' : '');
+    row.innerHTML = `
+      <span class="story-dot" style="background:linear-gradient(135deg,${a1},${a2})"></span>
+      <input class="title-input" value="${escapeAttr(story.title)}" maxlength="40">
+      <span class="story-count">${story.cards.length}/4</span>
+      <button class="story-del" title="Delete story">×</button>
+    `;
+    row.querySelector('.title-input').addEventListener('click', e => e.stopPropagation());
+    row.querySelector('.title-input').addEventListener('input', e => { story.title = e.target.value; });
+    row.querySelector('.story-del').addEventListener('click', e => { e.stopPropagation(); deleteStory(story.id); });
+    row.addEventListener('click', () => selectStory(story.id));
+    list.appendChild(row);
+  });
+
+  document.getElementById('brandInput').value = state.brand;
+}
+
+function syncStoryFields(){
+  const story = getActiveStory();
+  document.getElementById('dateInput').value = story ? story.date : '';
+  document.getElementById('dateInput').disabled = !story;
+}
+
+function syncCaptionBox(){
+  const story = getActiveStory();
+  const box = document.getElementById('captionInput');
+  box.value = story ? story.caption : '';
+  box.disabled = !story;
+  updateCapCount();
+}
+function updateCapCount(){
+  const len = document.getElementById('captionInput').value.length;
+  const el = document.getElementById('capCount');
+  el.textContent = `${len}/280`;
+  el.classList.toggle('over', len > 280);
+}
+
+/* ---------------- STAGE ---------------- */
+function renderStage(){
+  const frame = document.getElementById('stageFrame');
+  const dots = document.getElementById('dots');
+  const actions = document.getElementById('cardActions');
+  const story = getActiveStory();
+
+  if(!story){
+    frame.innerHTML = `<div class="empty-state">No story selected.<br>Add one to start building your carousel.<br><button id="emptyAddBtn">+ New story</button></div>`;
+    dots.innerHTML = '';
+    actions.innerHTML = '';
+    document.getElementById('emptyAddBtn').addEventListener('click', addStory);
+    return;
+  }
+  if(state.activeCardIndex >= story.cards.length) state.activeCardIndex = story.cards.length - 1;
+  const card = story.cards[state.activeCardIndex];
+  const [a1,a2] = ACCENTS[(story.accentIndex + state.activeCardIndex) % ACCENTS.length];
+  const total = story.cards.length;
+  const idx = state.activeCardIndex + 1;
+
+  frame.innerHTML = `
+    <div class="halo" style="background:linear-gradient(135deg,${a1},${a2})"></div>
+    <div class="card-outer animate" id="cardOuter" style="background:linear-gradient(135deg,${a1},${a2})">
+      <div class="card-inner" id="cardInner">
+        ${buildCardInnerHtml(card, idx, total)}
+        <div class="card-foot">
+          <span class="brand-mark" id="cardBrand">${escapeHtml(state.brand)}</span>
+          <span class="date-mark" id="cardDate">${escapeHtml(story.date)}</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  card.items.forEach((item, i) => {
+    const tagEl = document.getElementById(`tag-${i}`);
+    const headEl = document.getElementById(`head-${i}`);
+    const bodyEl = document.getElementById(`body-${i}`);
+    tagEl.innerText = item.eyebrow;
+    headEl.innerText = item.headline;
+    bodyEl.innerText = item.body;
+    tagEl.addEventListener('input', () => { item.eyebrow = tagEl.innerText; });
+    headEl.addEventListener('input', () => { item.headline = headEl.innerText; });
+    bodyEl.addEventListener('input', () => { item.body = bodyEl.innerText; });
+  });
+
+  dots.innerHTML = '';
+  story.cards.forEach((c,i) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i === state.activeCardIndex ? ' active' : '');
+    d.addEventListener('click', () => { state.activeCardIndex = i; renderStage(); });
+    dots.appendChild(d);
+  });
+
+  actions.innerHTML = `
+    <button class="iconbtn" id="prevBtn" ${idx<=1?'disabled':''}>←</button>
+    <span class="count-label">${pad(idx)} / ${pad(total)}</span>
+    <button class="iconbtn" id="nextBtn" ${idx>=total?'disabled':''}>→</button>
+    <div class="divider-soft"></div>
+    <button class="actionbtn" id="addCardBtn" ${total>=4?'disabled':''}>+ card</button>
+    <button class="actionbtn" id="delCardBtn" ${total<=1?'disabled':''}>− card</button>
+    <div class="divider-soft"></div>
+    <button class="actionbtn" id="dlOneBtn">Get card image</button>
+    <button class="actionbtn primary" id="dlAllBtn">Get all images (${total})</button>
+  `;
+  document.getElementById('prevBtn').addEventListener('click', () => { if(state.activeCardIndex>0){ state.activeCardIndex--; renderStage(); }});
+  document.getElementById('nextBtn').addEventListener('click', () => { if(state.activeCardIndex<story.cards.length-1){ state.activeCardIndex++; renderStage(); }});
+  document.getElementById('addCardBtn').addEventListener('click', addCard);
+  document.getElementById('delCardBtn').addEventListener('click', deleteCard);
+  document.getElementById('dlOneBtn').addEventListener('click', () => previewCard(state.activeCardIndex));
+  document.getElementById('dlAllBtn').addEventListener('click', previewAllCards);
+}
+
+function pad(n){ return n.toString().padStart(2,'0'); }
+function escapeHtml(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function escapeAttr(s){ return escapeHtml(s); }
+
+function buildCardInnerHtml(card, idx, total){
+  if(card.items.length === 1){
+    return `
+      <div class="card-head">
+        <span class="idx-badge">${pad(idx)} / ${pad(total)}</span>
+        <span class="eyebrow" contenteditable="true" data-ph="TAG" id="tag-0"></span>
+      </div>
+      <div class="headline" contenteditable="true" data-ph="Tap to edit headline" id="head-0"></div>
+      <div class="body-text" contenteditable="true" data-ph="Tap to edit body copy" id="body-0"></div>
+    `;
+  }
+  const blocks = card.items.map((item, i) => `
+    <div class="item-block">
+      <span class="item-tag" contenteditable="true" data-ph="TAG" id="tag-${i}"></span>
+      <div class="item-headline" contenteditable="true" data-ph="Headline" id="head-${i}"></div>
+      <div class="item-body" contenteditable="true" data-ph="Summary line" id="body-${i}"></div>
+    </div>
+  `).join('');
+  return `
+    <div class="card-head">
+      <span class="idx-badge">${pad(idx)} / ${pad(total)}</span>
+    </div>
+    ${blocks}
+  `;
+}
+
+/* ---------------- ACTIONS ---------------- */
+function selectStory(id){ state.activeStoryId = id; state.activeCardIndex = 0; renderAll(); }
+function addStory(){
+  const story = { id: uid(), title:'Untitled story', accentIndex: state.stories.length, caption:'', date:'',
+    cards:[{ items:[{ eyebrow:'TAG', headline:'New headline', body:'Add a short summary line.' }] }] };
+  state.stories.push(story);
+  state.activeStoryId = story.id;
+  state.activeCardIndex = 0;
+  renderAll();
+}
+function deleteStory(id){
+  state.stories = state.stories.filter(s => s.id !== id);
+  if(state.activeStoryId === id){
+    state.activeStoryId = state.stories.length ? state.stories[0].id : null;
+    state.activeCardIndex = 0;
+  }
+  renderAll();
+}
+function addCard(){
+  const story = getActiveStory();
+  if(!story || story.cards.length >= 4) return;
+  story.cards.push({ items:[{ eyebrow:'DETAIL', headline:'New card headline', body:'Add a short summary line.' }] });
+  state.activeCardIndex = story.cards.length - 1;
+  renderAll();
+}
+function deleteCard(){
+  const story = getActiveStory();
+  if(!story || story.cards.length <= 1) return;
+  story.cards.splice(state.activeCardIndex,1);
+  state.activeCardIndex = Math.max(0, state.activeCardIndex - 1);
+  renderAll();
+}
+
+document.getElementById('brandInput').addEventListener('input', e => {
+  state.brand = e.target.value;
+  const el = document.getElementById('cardBrand');
+  if(el) el.textContent = state.brand;
+});
+document.getElementById('dateInput').addEventListener('input', e => {
+  const story = getActiveStory();
+  if(story) story.date = e.target.value;
+  const el = document.getElementById('cardDate');
+  if(el) el.textContent = e.target.value;
+});
+document.getElementById('addStoryBtn').addEventListener('click', addStory);
+document.getElementById('captionInput').addEventListener('input', e => {
+  const story = getActiveStory();
+  if(story) story.caption = e.target.value;
+  updateCapCount();
+});
+document.getElementById('copyCaptionBtn').addEventListener('click', () => {
+  const text = document.getElementById('captionInput').value;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyCaptionBtn');
+    const old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = old, 1200);
+  });
+});
+
+/* ---------------- EXPORT (preview + manual save, since sandboxed file downloads are blocked) ---------------- */
+async function waitFrame(){
+  await (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve());
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+}
+
+function roundRectPath(ctx,x,y,w,h,r){
+  const rr = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+rr,y);
+  ctx.arcTo(x+w,y,x+w,y+h,rr);
+  ctx.arcTo(x+w,y+h,x,y+h,rr);
+  ctx.arcTo(x,y+h,x,y,rr);
+  ctx.arcTo(x,y,x+w,y,rr);
+  ctx.closePath();
+}
+function lightenHex(hex, amt){
+  const c = hex.replace('#','');
+  const num = parseInt(c,16);
+  let r = (num>>16)&255, g=(num>>8)&255, b=num&255;
+  r = Math.round(r + (255-r)*amt);
+  g = Math.round(g + (255-g)*amt);
+  b = Math.round(b + (255-b)*amt);
+  return `rgb(${r},${g},${b})`;
+}
+
+// html2canvas renders CSS gradients + nested border-radius unreliably (the washed-out
+// "color overlay" bug). So we only let it rasterize the flat inner content, then draw
+// the gradient frame + rounded corners + a soft backdrop ourselves on a plain canvas.
+async function composeCardImage(cardOuterEl, cardInnerEl, a1, a2){
+  const SCALE = 3;
+  const MARGIN = 48;
+  const outerRect = cardOuterEl.getBoundingClientRect();
+  const cardW = Math.round(outerRect.width * SCALE);
+  const cardH = Math.round(outerRect.height * SCALE);
+  const M = Math.round(MARGIN * SCALE);
+  const W = cardW + M*2;
+  const H = cardH + M*2;
+  const FRAME = Math.round(3 * SCALE);
+  const RADIUS_OUT = Math.round(30 * SCALE);
+  const RADIUS_IN = Math.round(27 * SCALE);
+
+  const innerCanvas = await html2canvas(cardInnerEl, { scale: SCALE, backgroundColor: '#fbf7f1' });
+
+  const out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const ctx = out.getContext('2d');
+
+  // backdrop behind everything — richer/darker tint, not a pale wash
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, lightenHex(a1, 0.22));
+  bgGrad.addColorStop(1, lightenHex(a2, 0.22));
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // card with a soft drop shadow for depth
+  ctx.save();
+  ctx.shadowColor = 'rgba(20,15,30,0.28)';
+  ctx.shadowBlur = 55;
+  ctx.shadowOffsetY = 18;
+  roundRectPath(ctx, M, M, cardW, cardH, RADIUS_OUT);
+  const grad = ctx.createLinearGradient(M, M, M + cardW, M + cardH);
+  grad.addColorStop(0, a1);
+  grad.addColorStop(1, a2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  roundRectPath(ctx, M + FRAME, M + FRAME, cardW - FRAME*2, cardH - FRAME*2, RADIUS_IN);
+  ctx.clip();
+  ctx.fillStyle = '#fbf7f1';
+  ctx.fillRect(M + FRAME, M + FRAME, cardW - FRAME*2, cardH - FRAME*2);
+  ctx.drawImage(innerCanvas, M + FRAME, M + FRAME, cardW - FRAME*2, cardH - FRAME*2);
+  ctx.restore();
+
+  return out.toDataURL('image/png');
+}
+
+let modalImages = [];
+let modalIndex = 0;
+
+function openModal(images, startIndex){
+  modalImages = images;
+  modalIndex = startIndex || 0;
+  document.getElementById('imgModal').hidden = false;
+  renderModal();
+}
+function closeModal(){ document.getElementById('imgModal').hidden = true; }
+function renderModal(){
+  document.getElementById('modalImg').src = modalImages[modalIndex];
+  const nav = document.getElementById('modalNav');
+  if(modalImages.length > 1){
+    nav.innerHTML = `
+      <button class="iconbtn" id="modalPrev" ${modalIndex<=0?'disabled':''}>←</button>
+      <span class="count-label">${modalIndex+1} / ${modalImages.length}</span>
+      <button class="iconbtn" id="modalNext" ${modalIndex>=modalImages.length-1?'disabled':''}>→</button>
+    `;
+    document.getElementById('modalPrev').addEventListener('click', () => { if(modalIndex>0){modalIndex--; renderModal();}});
+    document.getElementById('modalNext').addEventListener('click', () => { if(modalIndex<modalImages.length-1){modalIndex++; renderModal();}});
+  } else {
+    nav.innerHTML = '';
+  }
+}
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('imgModal').addEventListener('click', e => { if(e.target.id === 'imgModal') closeModal(); });
+
+async function previewCard(i){
+  const story = getActiveStory();
+  if(!story) return;
+  state.activeCardIndex = i;
+  renderStage();
+  await waitFrame();
+  const [a1,a2] = ACCENTS[(story.accentIndex + i) % ACCENTS.length];
+  const dataUrl = await composeCardImage(document.getElementById('cardOuter'), document.getElementById('cardInner'), a1, a2);
+  openModal([dataUrl], 0);
+}
+
+async function previewAllCards(){
+  const story = getActiveStory();
+  if(!story) return;
+  const btn = document.getElementById('dlAllBtn');
+  const old = btn.textContent;
+  const images = [];
+  for(let i=0;i<story.cards.length;i++){
+    btn.textContent = `Rendering ${i+1}/${story.cards.length}…`;
+    state.activeCardIndex = i;
+    renderStage();
+    await waitFrame();
+    const [a1,a2] = ACCENTS[(story.accentIndex + i) % ACCENTS.length];
+    const dataUrl = await composeCardImage(document.getElementById('cardOuter'), document.getElementById('cardInner'), a1, a2);
+    images.push(dataUrl);
+  }
+  btn.textContent = old;
+  openModal(images, 0);
+}
+
+function renderAll(){
+  renderSidebar();
+  renderStage();
+  syncCaptionBox();
+  syncStoryFields();
+}
+renderAll();
+</script>
+</body>
+</html>

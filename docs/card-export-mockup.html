@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Individual Card Export — Design Mockup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ===========================================================
+       Design preview only. Not part of the app. Open in a browser
+       to see how the individual card export flow is intended to
+       look and behave.
+       =========================================================== */
+    :root {
+      --ink: #15131c;
+      --ink-soft: #1d1a26;
+      --paper: #fbf7f1;
+      --text: #1c1a22;
+      --muted: #9a93a8;
+      --muted-strong: #c9c3d6;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.18);
+      --accent: #6366f1;
+      --accent-2: #a78bfa;
+      --danger: #fb7185;
+      --ok: #34d399;
+      --radius-card: 30px;
+      --radius-control: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--muted-strong);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 48px 24px 96px;
+    }
+    h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      color: #fff;
+      font-size: 42px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+    }
+    .lede {
+      color: var(--muted);
+      max-width: 720px;
+      font-size: 15px;
+      line-height: 1.6;
+      margin: 0 0 48px;
+    }
+    h2 {
+      font-family: 'JetBrains Mono', monospace;
+      color: #fff;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin: 0 0 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    section { margin-bottom: 64px; }
+
+    /* --- 1. Trigger: the right-pane Export button ----------------------- */
+    .export-button-area {
+      background: var(--ink-soft);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 360px;
+    }
+    .export-button-area p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 16px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-control);
+      padding: 12px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--muted-strong);
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: rgba(255,255,255,0.04); color: #fff; }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover { background: #4f53d4; }
+    .btn.block { width: 100%; }
+    .btn.ghost { background: transparent; border-color: var(--line); }
+    .btn-icon { width: 14px; height: 14px; }
+
+    /* --- 2. Modal: scope chooser ---------------------------------------- */
+    .modal-stage {
+      position: relative;
+      background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(167,139,250,0.05));
+      border: 1px dashed rgba(99,102,241,0.35);
+      border-radius: 16px;
+      padding: 48px 32px;
+    }
+    .modal-stage::after {
+      content: 'open editor → click Export → modal appears here';
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+    .modal {
+      background: #1f1c28;
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #fff;
+    }
+    .modal-close {
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1;
+    }
+    .modal-body { padding: 22px; }
+    .modal-foot {
+      padding: 16px 22px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0,0,0,0.15);
+    }
+    .modal-foot .meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Scope options */
+    .scope-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .scope-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 14px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--muted-strong);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .scope-opt:hover { border-color: var(--line-strong); }
+    .scope-opt.active {
+      border-color: var(--accent);
+      background: rgba(99,102,241,0.08);
+    }
+    .scope-opt .ico {
+      width: 24px; height: 24px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .scope-opt.active .ico { color: var(--accent); }
+    .scope-opt .lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .scope-opt .desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Format options */
+    .format-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .format-pill {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .format-pill.active {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(99,102,241,0.08);
+    }
+    .format-pill[disabled] {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Card picker grid (single mode) */
+    .picker-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .picker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .picker::-webkit-scrollbar { width: 6px; }
+    .picker::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+    .pick {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: 10px;
+      background: var(--paper);
+      border: 2px solid transparent;
+      cursor: pointer;
+      overflow: hidden;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+    .pick:hover { border-color: var(--line-strong); }
+    .pick.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+    }
+    .pick .check {
+      position: absolute;
+      top: 6px; right: 6px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0;
+    }
+    .pick.active .check { opacity: 1; }
+    .pick .pidx {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      background: rgba(0,0,0,0.05);
+      border-radius: 4px;
+      padding: 2px 5px;
+      align-self: flex-start;
+      margin-bottom: 4px;
+    }
+    .pick .ptag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 6px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 2px;
+    }
+    .pick .ph {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 9px;
+      line-height: 1.15;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .pick .pb {
+      font-size: 7px;
+      line-height: 1.3;
+      color: #555;
+    }
+
+    /* --- 3. Toast ------------------------------------------------------- */
+    .toast-zone {
+      position: relative;
+      background: var(--ink-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px;
+      min-height: 80px;
+    }
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 10px;
+      max-width: 480px;
+    }
+    .toast .ico {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--ok);
+      color: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .toast .body { flex: 1; }
+    .toast .body .t {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+    .toast .body .m {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toast .dismiss {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0;
+      width: 20px;
+    }
+
+    /* --- 4. Card-strip export buttons (alt trigger) --------------------- */
+    .strip-mock {
+      background: var(--ink-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .strip-mock-head {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .strip-mock-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .strip-dot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px 8px 8px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--muted-strong);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+    .strip-dot:hover {
+      border-color: var(--line-strong);
+      color: #fff;
+    }
+    .strip-dot .thumb {
+      width: 28px; height: 36px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #ffb454, #ff6f91);
+      position: relative;
+    }
+    .strip-dot .thumb::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      background: var(--paper);
+      border-radius: 3px;
+    }
+    .strip-dot .thumb.t2 { background: linear-gradient(135deg, #2dd4bf, #6366f1); }
+    .strip-dot .thumb.t3 { background: linear-gradient(135deg, #a78bfa, #f472b6); }
+    .strip-dot .thumb.t4 { background: linear-gradient(135deg, #84cc16, #0ea5e9); }
+    .strip-dot .dl {
+      width: 12px; height: 12px;
+      color: var(--muted);
+    }
+    .strip-dot:hover .dl { color: var(--accent); }
+
+    /* --- 5. Filename preview ------------------------------------------- */
+    .filename-mock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(0,0,0,0.2);
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      display: inline-block;
+    }
+    .filename-mock .name { color: #fff; }
+    .filename-mock .ext  { color: var(--accent); }
+
+    /* --- Notes ---------------------------------------------------------- */
+    .notes {
+      background: var(--ink-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px 28px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .notes h3 {
+      font-family: 'JetBrains Mono', monospace;
+      color: #fff;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin: 0 0 12px;
+    }
+    .notes ul { margin: 0; padding-left: 18px; }
+    .notes li { margin-bottom: 8px; }
+    .notes code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--accent-2);
+      background: rgba(167,139,250,0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid var(--line-strong);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #fff;
+      background: rgba(255,255,255,0.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <h1>Individual Card Export</h1>
+    <p class="lede">
+      Today the editor only exports the full carousel as a zip or PDF. This
+      design adds three ways to export one card at a time: a modal scope
+      picker, per-card quick download in the card strip, and a keyboard
+      shortcut on the active card.
+    </p>
+
+    <!-- 1. Trigger -->
+    <section>
+      <h2>1 · Trigger — the right-pane Export button stays where it is</h2>
+      <div class="export-button-area">
+        <p>The button keeps its position in the right pane. Clicking it now opens a scope chooser instead of exporting everything.</p>
+        <button class="btn primary block">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/>
+          </svg>
+          Export
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Modal -->
+    <section>
+      <h2>2 · Scope chooser — pick what to export</h2>
+      <div class="modal-stage">
+        <div class="modal" role="dialog" aria-label="Export carousel">
+          <div class="modal-head">
+            <span class="modal-title">Export Carousel</span>
+            <button class="modal-close" aria-label="Close">×</button>
+          </div>
+          <div class="modal-body">
+
+            <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;">What to export</p>
+            <div class="scope-grid">
+              <button class="scope-opt" type="button">
+                <span class="ico">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                </span>
+                <span class="lbl">All cards</span>
+                <span class="desc">4 PNGs in a zip (current behaviour).</span>
+              </button>
+              <button class="scope-opt active" type="button">
+                <span class="ico">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+                </span>
+                <span class="lbl">One card</span>
+                <span class="desc">Pick a single card to export as PNG.</span>
+              </button>
+              <button class="scope-opt" type="button">
+                <span class="ico">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                </span>
+                <span class="lbl">Selection</span>
+                <span class="desc">Pick specific cards (multi-select).</span>
+              </button>
+            </div>
+
+            <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px;">Format</p>
+            <div class="format-row">
+              <button class="format-pill active" type="button">PNG</button>
+              <button class="format-pill" type="button">PDF</button>
+              <button class="format-pill" type="button">JPG</button>
+            </div>
+
+            <p class="picker-label">
+              <span>Pick a card</span>
+              <span>1 of 4</span>
+            </p>
+            <div class="picker">
+              <div class="pick active">
+                <span class="check">✓</span>
+                <span class="pidx">01 / 04</span>
+                <span class="ptag">AI RACE</span>
+                <span class="ph">OpenAI ships GPT-5</span>
+                <span class="pb">Improved reasoning and faster tool use land today.</span>
+              </div>
+              <div class="pick">
+                <span class="check">✓</span>
+                <span class="pidx">02 / 04</span>
+                <span class="ptag">RESPONSE</span>
+                <span class="ph">Anthropic counters</span>
+                <span class="pb">Mythos 5 lands with new safety tier.</span>
+              </div>
+              <div class="pick">
+                <span class="check">✓</span>
+                <span class="pidx">03 / 04</span>
+                <span class="ptag">INFRA</span>
+                <span class="ph">Compute is rationed</span>
+                <span class="pb">Biggest labs hit inference ceilings.</span>
+              </div>
+              <div class="pick">
+                <span class="check">✓</span>
+                <span class="pidx">04 / 04</span>
+                <span class="ptag">TAKE</span>
+                <span class="ph">Winners consolidate</span>
+                <span class="pb">Scale + distribution beats frontier.</span>
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <span class="meta">Filename:</span>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <span class="filename-mock">
+                <span class="name">ai-race-2026-w27</span><span style="color:var(--muted);">_</span><span style="color:#fff;">card-01</span><span class="ext">.png</span>
+              </span>
+              <button class="btn primary">Download</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Card-strip quick action -->
+    <section>
+      <h2>3 · Card strip — quick download per card</h2>
+      <p style="color:var(--muted);max-width:720px;margin:0 0 16px;font-size:13px;line-height:1.6;">
+        Each dot in the navigator gets a small download icon on hover. Clicking it
+        triggers an immediate single-card download — no modal, no scope choice.
+        This is the fast path when the user knows exactly which card they want.
+      </p>
+      <div class="strip-mock">
+        <div class="strip-mock-head">Card navigator — hover state</div>
+        <div class="strip-mock-row">
+          <button class="strip-dot" type="button" title="Download card 01">
+            <span class="thumb"></span>
+            <span>01</span>
+            <svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+          </button>
+          <button class="strip-dot" type="button" title="Download card 02">
+            <span class="thumb t2"></span>
+            <span>02</span>
+            <svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+          </button>
+          <button class="strip-dot" type="button" title="Download card 03">
+            <span class="thumb t3"></span>
+            <span>03</span>
+            <svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+          </button>
+          <button class="strip-dot" type="button" title="Download card 04">
+            <span class="thumb t4"></span>
+            <span>04</span>
+            <svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Keyboard shortcut -->
+    <section>
+      <h2>4 · Keyboard shortcut — export the active card</h2>
+      <p style="color:var(--muted);max-width:720px;margin:0 0 16px;font-size:13px;line-height:1.6;">
+        The card currently in view (the one shown in the stage) gets exported
+        with <span class="kbd">⌘</span> + <span class="kbd">⇧</span> +
+        <span class="kbd">E</span> (or <span class="kbd">Ctrl</span> +
+        <span class="kbd">Shift</span> + <span class="kbd">E</span>).
+        This complements the existing <span class="kbd">⌘</span> +
+        <span class="kbd">E</span> for full export so the two never collide.
+      </p>
+    </section>
+
+    <!-- 5. Toast confirmation -->
+    <section>
+      <h2>5 · After click — download toast</h2>
+      <div class="toast-zone">
+        <div class="toast">
+          <div class="ico">✓</div>
+          <div class="body">
+            <div class="t">Downloaded card 01 of 04</div>
+            <div class="m">ai-race-2026-w27_card-01.png · 1080×1350</div>
+          </div>
+          <button class="dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notes -->
+    <section>
+      <h2>Open questions before I plan the implementation</h2>
+      <div class="notes">
+        <ul>
+          <li><b>Filename pattern</b> — I propose <code>{slug}-card-{NN}.{ext}</code> where slug is derived from the story title. The example in the modal uses <code>ai-race-2026-w27</code> from the story title and date mark. OK with that, or do you prefer <code>{title}_{index}</code>?</li>
+          <li><b>Multi-select</b> — the "Selection" scope is shown for completeness. Is that something you want in v1, or should we drop it and keep "All" + "One" for now?</li>
+          <li><b>PDF for one card</b> — should single-card export support PDF, or PNG-only? (LinkedIn's flow is "all as one PDF" so a single-card PDF feels redundant, but it's cheap to support.)</li>
+          <li><b>Card-strip download icon</b> — always visible or hover-only? I sketched hover-only because the strip is already crowded.</li>
+          <li><b>Backend or client-only?</b> — the existing export goes through <code>POST /stories/{id}/export</code> and runs Playwright on the server. The individual card export should call a new endpoint (e.g. <code>POST /stories/{id}/cards/{card_id}/export</code>) that returns a single PNG. <code>Playwright</code> is overkill for one card if we can get the same HTML — agree?</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

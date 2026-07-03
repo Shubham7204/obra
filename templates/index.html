@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Carousel Studio{% endblock %}
+{% block content %}
+<section class="list-page">
+  <div class="list-header">
+    <h1>Stories</h1>
+    <form class="new-story" method="post" action="/stories/new">
+      <input type="text" name="title" placeholder="New story title…" maxlength="80" required>
+      <select name="platform" aria-label="Platform">
+        <option value="x">X / Twitter</option>
+        <option value="linkedin">LinkedIn</option>
+        <option value="instagram">Instagram</option>
+        <option value="multi">Multi-platform</option>
+      </select>
+      <button class="primary" type="submit">+ New story</button>
+    </form>
+  </div>
+
+  {% if not stories %}
+  <div class="empty">
+    <h2>No stories yet</h2>
+    <p>Create your first carousel from long-form content.</p>
+  </div>
+  {% else %}
+  <ul class="story-grid">
+    {% for story in stories %}
+    <li class="story-card">
+      <a class="story-card-link" href="/stories/{{ story.id }}">
+        <div class="story-card-head">
+          <span class="platform-tag" data-p="{{ story.platform.value }}">{{ story.platform.value | upper }}</span>
+          <span class="theme-tag">{{ story.theme_id }}</span>
+        </div>
+        <h3>{{ story.title }}</h3>
+        <p class="caption-preview">
+          {{ story.caption[:140] }}{% if story.caption|length > 140 %}…{% endif %}
+        </p>
+        <div class="story-card-foot">
+          <span class="meta">Updated {{ story.updated_at.strftime('%d %b %H:%M') if story.updated_at else '—' }}</span>
+        </div>
+      </a>
+      <form class="story-card-del" method="post" action="/stories/{{ story.id }}/delete" onsubmit="return confirm('Delete this story? This cannot be undone.')">
+        <button type="submit" aria-label="Delete">×</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}
