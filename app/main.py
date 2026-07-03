@@ -19,6 +19,7 @@ from app.routers import pages
 from app.routers import stories as stories_router
 from app.routers import source as source_router
 from app.routers import export as export_router
+from app.routers import cards as cards_router
 from app.settings import get_settings
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -69,6 +70,7 @@ def create_app() -> FastAPI:
     app.include_router(stories_router.router)
     app.include_router(source_router.router)
     app.include_router(export_router.router)
+    app.include_router(cards_router.router)
 
     @app.get("/health", response_class=HTMLResponse, include_in_schema=False)
     def health() -> str:
