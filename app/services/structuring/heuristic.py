@@ -45,7 +45,7 @@ def structure_heuristic(source_text: str, *, max_cards: int) -> list[dict]:
 
     # 2. Build items
     items: list[dict] = []
-    for block in blocks[: max_cards * 3]:  # cap at 3x the card cap to avoid runaway
+    for block in blocks:  # process all blocks, no artificial cap
         sentences = _SENTENCE_SPLIT.split(block, maxsplit=1)
         if not sentences:
             continue
@@ -61,8 +61,16 @@ def structure_heuristic(source_text: str, *, max_cards: int) -> list[dict]:
     # 3. Group into cards of 2-3 items (first card may have 1-2 to absorb the remainder)
     cards: list[dict] = []
     i = 0
-    while i < len(items) and len(cards) < max_cards:
+    while i < len(items):
         # Cycle through 3, 2, 3, 2, ... so we don't end on a lone item
+        # Cap total cards at max_cards if needed, but process all items
+        if len(cards) >= max_cards and i < len(items):
+            # Merge remaining items into last card
+            if cards:
+                cards[-1]["items"].extend(items[i:])
+            else:
+                cards.append({"items": items[i:]})
+            break
         want = 3 if (i + 3) <= len(items) else min(2, len(items) - i)
         if want <= 0:
             break

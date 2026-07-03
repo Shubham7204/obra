@@ -1,7 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "Bash(.venv/Scripts/python.exe -m pytest tests/ -x --no-header)"
+      "Bash(.venv/Scripts/python.exe -m pytest tests/ -x --no-header)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_card_export.py::test_compose_png_single_returns_png_bytes -v)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/ -v)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(bash \"C:/Users/SHUBHAM/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.0/skills/subagent-driven-development/scripts/review-package\" eb32250 HEAD)",
+      "Bash(python -m pytest tests/test_card_export.py -v)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/ --no-header -q)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_card_export.py::test_card_export_returns_single_png tests/test_card_export.py::test_card_export_404_for_missing_card tests/test_card_export.py::test_card_export_404_for_missing_story -v)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_card_export.py -v)"
     ]
   }
 }
