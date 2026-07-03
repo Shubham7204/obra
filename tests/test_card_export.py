@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -53,8 +55,6 @@ def _seed_story_with_cards(client: TestClient, n: int = 3) -> str:
 
 
 def test_card_export_returns_single_png(client):
-    import json, re
-
     story_id = _seed_story_with_cards(client, n=2)
     # Get the editor page to find the card ids
     r = client.get(f"/stories/{story_id}")
@@ -87,17 +87,17 @@ def test_card_export_404_for_missing_story(client):
 
 
 def test_compose_png_single_returns_png_bytes(client):
-    from app.models.story import Platform
+    from sqlmodel import Session
+
+    from app.db import get_engine
+    from app.models import Card, Item, Story
+    from app.models.story import Platform, SourceStatus
     from app.schemas import spec_for
     from app.services.rendering import compose_png_single
 
-    from sqlmodel import Session, select
-    from app.db import get_engine
-    from app.models import Card, Item, Story
-
     engine = get_engine()
     with Session(engine) as s:
-        story = Story(id="x1", title="t", platform=Platform.X, source_status=__import__("app.models.story", fromlist=["SourceStatus"]).SourceStatus.NONE)
+        story = Story(id="x1", title="t", platform=Platform.X, source_status=SourceStatus.NONE)
         s.add(story)
         s.flush()
         card = Card(story_id=story.id, position=0)
