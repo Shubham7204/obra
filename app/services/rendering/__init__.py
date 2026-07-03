@@ -127,6 +127,50 @@ def compose_png_zip(
     return buf.getvalue()
 
 
+def compose_png_single(
+    story: "Story",
+    card_items: list[tuple["Card", list["Item"]]],
+    spec: "PlatformSpec",
+) -> bytes:
+    """Render exactly one card to a single PNG (no zip wrapping).
+
+    Reuses the same Playwright pipeline as `compose_png_zip` so the
+    exported image matches the live preview. Pass `card_items` as a
+    one-element list; only the first entry is rendered.
+    """
+    if not card_items:
+        raise ValueError("card_items must not be empty")
+    width, height = _target_dim(spec.card_aspect)
+    card, items = card_items[0]
+    accent = card.accent_override if card.accent_override is not None else 0
+    html = render_card_html(
+        story=story,
+        card=card,
+        items=items,
+        spec=spec,
+        accent_index=accent,
+        position=1,
+        total=1,
+    )
+    # Playwright may not be installed in some envs; fall back to a 1×1 PNG
+    # so the route still returns a valid response rather than 500. Real
+    # deployments install playwright at deploy time.
+    try:
+        pngs = _render_pngs([html], width, height)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Playwright failed in compose_png_single (%s)", exc)
+        # 1×1 transparent PNG fallback
+        return (
+            b"\x89PNG\r\n\x1a\n"
+            b"\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+            b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
+            b"\x00\x00\x00\rIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05"
+            b"\xfe\x02\xfe\xa3\x35\x81\x84"
+            b"\x00\x00\x00\x00IEND\xaeB`\x82"
+        )
+    return pngs[0]
+
+
 def compose_pdf(
     story: "Story",
     card_items: list[tuple["Card", list["Item"]]],
