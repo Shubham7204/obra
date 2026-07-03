@@ -135,12 +135,44 @@
 
   function renderStrip() {
     cardStrip.innerHTML = "";
-    cards.forEach((_, i) => {
+    cards.forEach((c, i) => {
       const d = dotTpl.content.firstElementChild.cloneNode(true);
       d.dataset.index = i;
       d.querySelector(".strip-dot-idx").textContent = String(i + 1).padStart(2, "0");
       d.classList.toggle("active", i === activeCard);
       d.addEventListener("click", () => focusCard(i));
+      // Hover-only quick-download icon
+      const dl = document.createElement("span");
+      dl.className = "strip-dot-dl";
+      dl.setAttribute("aria-hidden", "true");
+      dl.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>';
+      dl.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!c.id || c.id.startsWith("_t")) {
+          // Unsaved card — trigger a save first.
+          await flushSave();
+        }
+        const card = cards[i];
+        if (!card.id || card.id.startsWith("_t")) {
+          alert("Save the story first to download this card.");
+          return;
+        }
+        try {
+          const r = await fetch(`/stories/${storyId}/cards/${card.id}/export`, { method: "POST" });
+          if (!r.ok) throw new Error(`Export failed (${r.status})`);
+          const blob = await r.blob();
+          const cd = r.headers.get("content-disposition") || "";
+          const m = cd.match(/filename="([^"]+)"/);
+          const filename = m ? m[1] : `card-${String(i + 1).padStart(2, "0")}.png`;
+          triggerDownload(blob, filename);
+          const pos = String(i + 1).padStart(2, "0");
+          showToast(`Downloaded card ${pos} of ${String(cards.length).padStart(2, "0")}`, filename);
+        } catch (err) {
+          console.error(err);
+          alert(err.message || "Export failed");
+        }
+      });
+      d.appendChild(dl);
       cardStrip.appendChild(d);
     });
   }
@@ -374,9 +406,219 @@
     scheduleSave();
   });
   structureBtn.addEventListener("click", runStructure);
-  exportBtn.addEventListener("click", runExport);
+  exportBtn.addEventListener("click", () => openExportModal("all"));
   addCardBtn.addEventListener("click", addCard);
   delCardBtn.addEventListener("click", delCard);
+
+  // --- Individual card export (modal + shortcut) ------------------------
+  const exportModal       = document.getElementById("exportModal");
+  const exportPicker      = document.getElementById("exportPicker");
+  const exportPickerWrap  = document.getElementById("exportPickerWrap");
+  const exportPickerCount = document.getElementById("exportPickerCount");
+  const exportFilenameEl  = document.getElementById("exportFilename");
+  const exportModalConfirm = document.getElementById("exportModalConfirm");
+  const exportToast       = document.getElementById("exportToast");
+  const exportToastTitle  = document.getElementById("exportToastTitle");
+  const exportToastMeta   = document.getElementById("exportToastMeta");
+  const exportToastDismiss = document.getElementById("exportToastDismiss");
+
+  let exportScope = "all";   // "all" | "one"
+  let exportSelectedCardIdx = 0;
+  let toastTimer = 0;
+
+  function slugify(s) {
+    return (s || "").toString().toLowerCase()
+      .normalize("NFKD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function buildExportFilename() {
+    const storyTitle = (titleInput && titleInput.value) || "carousel";
+    const dateMark = (dateInput && dateInput.value) || "";
+    const titleSlug = slugify(storyTitle) || "carousel";
+    const dateSlug = slugify(dateMark);
+    const base = dateSlug ? `${titleSlug}-${dateSlug}` : titleSlug;
+    if (exportScope === "all") return { name: base, ext: ".zip" };
+    const idx = String(exportSelectedCardIdx + 1).padStart(2, "0");
+    return { name: `${base}_card-${idx}`, ext: ".png" };
+  }
+
+  function refreshExportFilename() {
+    if (!exportFilenameEl) return;
+    const { name, ext } = buildExportFilename();
+    exportFilenameEl.innerHTML = `<span class="export-filename-name">${name}</span><span class="export-filename-ext">${ext}</span>`;
+  }
+
+  function renderExportPicker() {
+    if (!exportPicker) return;
+    exportPicker.innerHTML = "";
+    cards.forEach((card, i) => {
+      const it = card.items[0] || {};
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "export-pick" + (i === exportSelectedCardIdx ? " is-active" : "");
+      el.setAttribute("role", "option");
+      el.setAttribute("aria-selected", i === exportSelectedCardIdx ? "true" : "false");
+      el.dataset.idx = String(i);
+      el.innerHTML = `
+        <span class="export-pick-check" aria-hidden="true">✓</span>
+        <span class="export-pick-idx">${String(i + 1).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")}</span>
+        <span class="export-pick-tag">${(it.eyebrow || "TAG").toString().toUpperCase()}</span>
+        <span class="export-pick-h">${(it.headline || "Headline")}</span>
+        <span class="export-pick-b">${(it.body || "").slice(0, 80)}</span>
+      `;
+      el.addEventListener("click", () => {
+        exportSelectedCardIdx = i;
+        renderExportPicker();
+        refreshExportFilename();
+      });
+      exportPicker.appendChild(el);
+    });
+    if (exportPickerCount) {
+      exportPickerCount.textContent = `${exportSelectedCardIdx + 1} of ${cards.length}`;
+    }
+  }
+
+  function openExportModal(initialScope) {
+    if (!exportModal) return;
+    exportScope = initialScope || "all";
+    exportSelectedCardIdx = Math.min(exportSelectedCardIdx, Math.max(0, cards.length - 1));
+    for (const opt of exportModal.querySelectorAll(".export-scope-opt")) {
+      const active = opt.dataset.scope === exportScope;
+      opt.classList.toggle("is-active", active);
+      opt.setAttribute("aria-checked", active ? "true" : "false");
+    }
+    if (exportPickerWrap) exportPickerWrap.hidden = exportScope !== "one";
+    renderExportPicker();
+    refreshExportFilename();
+    exportModal.hidden = false;
+    const activeOpt = exportModal.querySelector(".export-scope-opt.is-active");
+    if (activeOpt) activeOpt.focus();
+  }
+
+  function closeExportModal() {
+    if (!exportModal) return;
+    exportModal.hidden = true;
+    if (exportBtn) exportBtn.focus();
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function showToast(title, meta) {
+    if (!exportToast) return;
+    if (exportToastTitle) exportToastTitle.textContent = title;
+    if (exportToastMeta) exportToastMeta.textContent = meta || "";
+    exportToast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { exportToast.hidden = true; }, 4000);
+  }
+
+  if (exportModal) {
+    for (const el of exportModal.querySelectorAll("[data-modal-close]")) {
+      el.addEventListener("click", closeExportModal);
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !exportModal.hidden) {
+        e.preventDefault();
+        closeExportModal();
+      }
+    });
+    for (const opt of exportModal.querySelectorAll(".export-scope-opt")) {
+      opt.addEventListener("click", () => {
+        exportScope = opt.dataset.scope;
+        for (const o of exportModal.querySelectorAll(".export-scope-opt")) {
+          const active = o === opt;
+          o.classList.toggle("is-active", active);
+          o.setAttribute("aria-checked", active ? "true" : "false");
+        }
+        if (exportPickerWrap) exportPickerWrap.hidden = exportScope !== "one";
+        refreshExportFilename();
+      });
+    }
+    if (exportModalConfirm) {
+      exportModalConfirm.addEventListener("click", async () => {
+        exportModalConfirm.disabled = true;
+        try {
+          if (exportScope === "all") {
+            const r = await fetch(`/stories/${storyId}/export`, { method: "POST" });
+            if (!r.ok) throw new Error(`Export failed (${r.status})`);
+            const blob = await r.blob();
+            const { name, ext } = buildExportFilename();
+            triggerDownload(blob, `${name}${ext}`);
+            showToast("Downloaded all cards", `${name}${ext}`);
+          } else {
+            const card = cards[exportSelectedCardIdx];
+            if (!card || !card.id || card.id.startsWith("_t")) {
+              await flushSave();
+            }
+            const fresh = cards[exportSelectedCardIdx];
+            if (!fresh || !fresh.id || fresh.id.startsWith("_t")) {
+              throw new Error("Save the story first to export this card.");
+            }
+            const r = await fetch(`/stories/${storyId}/cards/${fresh.id}/export`, { method: "POST" });
+            if (!r.ok) throw new Error(`Export failed (${r.status})`);
+            const blob = await r.blob();
+            const cd = r.headers.get("content-disposition") || "";
+            const m = cd.match(/filename="([^"]+)"/);
+            const filename = m ? m[1] : `${buildExportFilename().name}.png`;
+            triggerDownload(blob, filename);
+            const pos = String(exportSelectedCardIdx + 1).padStart(2, "0");
+            showToast(`Downloaded card ${pos} of ${String(cards.length).padStart(2, "0")}`, filename);
+          }
+          closeExportModal();
+        } catch (err) {
+          console.error(err);
+          alert(err.message || "Export failed");
+        } finally {
+          exportModalConfirm.disabled = false;
+        }
+      });
+    }
+    if (exportToastDismiss) {
+      exportToastDismiss.addEventListener("click", () => {
+        if (exportToast) exportToast.hidden = true;
+        clearTimeout(toastTimer);
+      });
+    }
+  }
+
+  // ⌘⇧E / Ctrl⇧E — export active card (faster than opening the modal)
+  async function exportActiveCard() {
+    const card = cards[activeCard];
+    if (!card) return;
+    if (!card.id || card.id.startsWith("_t")) {
+      await flushSave();
+    }
+    const fresh = cards[activeCard];
+    if (!fresh || !fresh.id || fresh.id.startsWith("_t")) {
+      alert("Save the story first to download this card.");
+      return;
+    }
+    try {
+      const r = await fetch(`/stories/${storyId}/cards/${fresh.id}/export`, { method: "POST" });
+      if (!r.ok) throw new Error(`Export failed (${r.status})`);
+      const blob = await r.blob();
+      const cd = r.headers.get("content-disposition") || "";
+      const m = cd.match(/filename="([^"]+)"/);
+      const filename = m ? m[1] : `card-${String(activeCard + 1).padStart(2, "0")}.png`;
+      triggerDownload(blob, filename);
+      const pos = String(activeCard + 1).padStart(2, "0");
+      showToast(`Downloaded card ${pos} of ${String(cards.length).padStart(2, "0")}`, filename);
+    } catch (err) {
+      console.error(err);
+      alert(err.message || "Export failed");
+    }
+  }
+  window.__exportActiveCard = exportActiveCard;
 
   // Keyboard nav: arrow keys move card focus when not in an editable field.
   document.addEventListener("keydown", (e) => {
@@ -395,9 +637,13 @@
   });
 
   // Cmd/Ctrl-E export, Cmd/Ctrl-Shift-R structure — when not typing.
+  // Cmd/Ctrl-Shift-E exports just the active card.
   document.addEventListener("keydown", (e) => {
     if (e.target && (e.target.isContentEditable || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "e") {
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === "E" || e.key === "e")) {
+      e.preventDefault();
+      exportActiveCard();
+    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "e") {
       e.preventDefault();
       runExport();
     } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "r") {

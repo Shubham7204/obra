@@ -210,6 +210,71 @@
     <span class="strip-dot-idx">--</span>
   </button>
 </template>
+
+{# --- Export modal ---------------------------------------------------- #}
+<div class="export-modal" id="exportModal" hidden role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+  <div class="export-modal-backdrop" data-modal-close></div>
+  <div class="export-modal-card">
+    <div class="export-modal-head">
+      <span class="export-modal-title" id="exportModalTitle">Export</span>
+      <button type="button" class="export-modal-close" data-modal-close aria-label="Close">×</button>
+    </div>
+    <div class="export-modal-body">
+
+      <p class="export-modal-section-label">What to export</p>
+      <div class="export-scope-grid" role="radiogroup" aria-label="Scope">
+        <button type="button" class="export-scope-opt is-active" data-scope="all" role="radio" aria-checked="true">
+          <span class="export-scope-ico" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </span>
+          <span class="export-scope-lbl">All cards</span>
+          <span class="export-scope-desc">PNG zip of every card.</span>
+        </button>
+        <button type="button" class="export-scope-opt" data-scope="one" role="radio" aria-checked="false">
+          <span class="export-scope-ico" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+          </span>
+          <span class="export-scope-lbl">One card</span>
+          <span class="export-scope-desc">Single PNG of one card.</span>
+        </button>
+      </div>
+
+      <div class="export-picker-wrap" id="exportPickerWrap" hidden>
+        <p class="export-modal-section-label">
+          <span>Pick a card</span>
+          <span class="export-picker-count" id="exportPickerCount">0 / 0</span>
+        </p>
+        <div class="export-picker" id="exportPicker" role="listbox" aria-label="Cards"></div>
+      </div>
+
+      <p class="export-modal-section-label">Format</p>
+      <div class="export-format-row" role="radiogroup" aria-label="Format">
+        <button type="button" class="export-format-pill is-active" data-format="png" role="radio" aria-checked="true">PNG</button>
+        <button type="button" class="export-format-pill" data-format="pdf" role="radio" aria-checked="false" disabled title="PDF is for full export only">PDF</button>
+        <button type="button" class="export-format-pill" data-format="jpg" role="radio" aria-checked="false" disabled title="JPG coming soon">JPG</button>
+      </div>
+    </div>
+    <div class="export-modal-foot">
+      <span class="export-filename" id="exportFilename">
+        <span class="export-filename-name">carousel</span><span class="export-filename-ext">.zip</span>
+      </span>
+      <div class="export-modal-actions">
+        <button type="button" class="btn ghost" data-modal-close>Cancel</button>
+        <button type="button" class="btn primary" id="exportModalConfirm">Download</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Toast confirmation. JS populates and shows it. #}
+<div class="export-toast" id="exportToast" hidden role="status" aria-live="polite">
+  <span class="export-toast-ico" aria-hidden="true">✓</span>
+  <span class="export-toast-body">
+    <span class="export-toast-title" id="exportToastTitle">Downloaded</span>
+    <span class="export-toast-meta" id="exportToastMeta"></span>
+  </span>
+  <button type="button" class="export-toast-dismiss" id="exportToastDismiss" aria-label="Dismiss">×</button>
+</div>
 {% endblock %}
 
 {% block scripts %}
